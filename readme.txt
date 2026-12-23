@@ -1,10 +1,10 @@
 === Multimage – Multiple Image & Photo Upload for WPForms ===
 Contributors: developerakshat
 Tags: wpforms, image upload, photo upload, attachments, addon
-Requires at least: 5.8
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,7 +108,8 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 == Changelog ==
 
-= 1.0.1 =
+= 2.0.0 =
+* Requires WordPress 6.9 or newer.
 * Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
 * Tested with WordPress 7.2.
 

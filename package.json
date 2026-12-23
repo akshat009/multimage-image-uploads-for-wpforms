@@ -1,6 +1,6 @@
 {
 	"name": "multimage-image-uploads-for-wpforms",
-	"version": "1.0.1",
+	"version": "2.0.0",
 	"private": true,
 	"description": "Dev tooling only (lint + pre-commit hook). The plugin itself ships no build step.",
 	"license": "GPL-2.0-or-later",
