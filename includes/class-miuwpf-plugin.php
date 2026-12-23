@@ -47,6 +47,13 @@ final class MIUWPF_Plugin {
 	private $email;
 
 	/**
+	 * Upload handler (AJAX endpoint and shared ingest path).
+	 *
+	 * @var MIUWPF_Upload_Handler
+	 */
+	private $upload_handler;
+
+	/**
 	 * Get the shared instance.
 	 *
 	 * @return self
@@ -76,11 +83,11 @@ final class MIUWPF_Plugin {
 		$this->assets  = new MIUWPF_Assets();
 		$this->email   = new MIUWPF_Email_Attachments();
 
-		$upload_handler = new MIUWPF_Upload_Handler( $this->storage );
+		$this->upload_handler = new MIUWPF_Upload_Handler( $this->storage );
 
 		$this->assets->register_hooks();
 		$this->email->register_hooks();
-		$upload_handler->register_hooks();
+		$this->upload_handler->register_hooks();
 
 		// On init, like WPForms' own fields: the field constructor translates its
 		// name, and translating on wpforms_loaded (during plugins_loaded) is too early (WP 6.7+ notice).
@@ -106,5 +113,30 @@ final class MIUWPF_Plugin {
 			$this->email,
 			$this->assets
 		);
+	}
+
+	/**
+	 * Turn a file already on the server into an upload token.
+	 *
+	 * For extensions that build a file on the server (e.g. from chunks) instead
+	 * of receiving it as one PHP upload. Runs exactly the same checks as the
+	 * AJAX upload. The file is moved into temp storage.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $path Absolute path of the file.
+	 * @param string $name Original file name.
+	 *
+	 * @return string|null Token value, or null if the file was rejected or the plugin is not booted.
+	 */
+	public function ingest_file( $path, $name ) {
+
+		if ( null === $this->upload_handler ) {
+			return null;
+		}
+
+		$result = $this->upload_handler->ingest( $path, $name );
+
+		return null !== $result['token'] ? $result['token']->value() : null;
 	}
 }

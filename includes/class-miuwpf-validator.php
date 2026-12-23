@@ -85,4 +85,58 @@ final class MIUWPF_Validator {
 
 		return null;
 	}
+
+	/**
+	 * Check that a file on disk is a real, allowed image within the hard size cap.
+	 *
+	 * The one place for upload-time file checks, shared by the AJAX upload and
+	 * files assembled on the server (e.g. chunked uploads), so the rules can
+	 * never drift apart. Static because it needs no storage or field config.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $path Absolute path of the file to check.
+	 * @param string $name Sanitized original file name (used for the extension check).
+	 *
+	 * @return array{error: string|null, ext: string} Error message (null when valid) and the detected extension.
+	 */
+	public static function check_image_file( $path, $name ) {
+
+		$size = is_file( $path ) ? filesize( $path ) : false;
+
+		if ( false === $size ) {
+			return array(
+				'error' => __( 'Upload failed. Please try again.', 'multimage-image-uploads-for-wpforms' ),
+				'ext'   => '',
+			);
+		}
+
+		// Read the real size from disk, not the size the browser reported.
+		if ( $size > MIUWPF_Field_Config::HARD_MAX_SIZE ) {
+			return array(
+				'error' => __( 'File is too large.', 'multimage-image-uploads-for-wpforms' ),
+				'ext'   => '',
+			);
+		}
+
+		// Content-based type check, not extension trust.
+		$check = wp_check_filetype_and_ext( $path, $name );
+		$ext   = strtolower( (string) $check['ext'] );
+
+		if (
+			! in_array( $ext, MIUWPF_Field_Config::HARD_EXTS, true )
+			|| 0 !== strpos( (string) $check['type'], 'image/' )
+			|| false === wp_getimagesize( $path )
+		) {
+			return array(
+				'error' => __( 'Only valid images are allowed.', 'multimage-image-uploads-for-wpforms' ),
+				'ext'   => $ext,
+			);
+		}
+
+		return array(
+			'error' => null,
+			'ext'   => $ext,
+		);
+	}
 }

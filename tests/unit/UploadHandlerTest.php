@@ -7,20 +7,26 @@
  * part of a genuine multipart/form-data POST. That can't be
  * fabricated from a CLI unit test (and can't be mocked either: the
  * function is called unqualified from the global namespace, so
- * there's no seam to intercept it). As a result everything past that
- * gate — the size cap, the content-type sniff, token generation, and
- * the success response — is out of reach here and belongs to manual
- * or integration testing. These tests cover every branch that is
- * reachable in-process: malformed input, a rejected PHP upload error
- * code, and the "not a genuine upload" branch (which, conveniently,
- * is exactly what a CLI process naturally hits).
+ * there's no seam to intercept it). So handle() keeps only the
+ * AJAX-specific gates, tested here: malformed input, a rejected PHP
+ * upload error code, and the "not a genuine upload" branch (which,
+ * conveniently, is exactly what a CLI process naturally hits).
+ *
+ * Everything past that gate (size cap, content-type sniff, cleanup,
+ * token generation, storing) lives in ingest(), which takes a plain
+ * path and is tested directly below. The file checks themselves are
+ * covered in ImageCheckTest.
  *
  * @package MIUWPF
  */
 
 use Brain\Monkey\Actions;
+use Brain\Monkey\Functions;
 
 final class UploadHandlerTest extends MIUWPF_TestCase {
+
+	/** @var MIUWPF_Tests_Fake_Storage */
+	private $storage;
 
 	/** @var MIUWPF_Upload_Handler */
 	private $handler;
@@ -28,7 +34,8 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 	protected function set_up() {
 		parent::set_up();
 
-		$this->handler = new MIUWPF_Upload_Handler( new MIUWPF_Tests_Fake_Storage() );
+		$this->storage = new MIUWPF_Tests_Fake_Storage();
+		$this->handler = new MIUWPF_Upload_Handler( $this->storage );
 	}
 
 	protected function tear_down() {
@@ -98,6 +105,77 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 		$this->assertSame( 400, $exception->status_code );
 		$this->assertSame( 'Upload failed. Please try again.', $exception->response_data['message'] );
+	}
+
+	public function test_ingest_stores_a_valid_image_and_returns_its_token() {
+
+		$this->detect_as( 'png', 'image/png' );
+		$path = $this->non_uploaded_tmp_file();
+
+		$result = $this->handler->ingest( $path, 'My Photo.png' );
+
+		$this->assertNull( $result['error'] );
+		$this->assertSame( 200, $result['status'] );
+		$this->assertInstanceOf( MIUWPF_Token::class, $result['token'] );
+		$this->assertSame( 'My-Photo.png', $result['token']->original_filename() );
+		$this->assertTrue( $this->storage->exists( $result['token'] ) );
+		$this->assertSame( array( $path ), $this->storage->stored_paths );
+	}
+
+	public function test_ingest_cleans_up_stale_files_before_storing() {
+
+		$this->detect_as( 'png', 'image/png' );
+
+		$this->handler->ingest( $this->non_uploaded_tmp_file(), 'photo.png' );
+
+		$this->assertTrue( $this->storage->cleanup_called );
+	}
+
+	public function test_ingest_rejects_an_invalid_image_without_storing_or_cleaning_up() {
+
+		$this->detect_as( 'png', 'text/plain' );
+
+		$result = $this->handler->ingest( $this->non_uploaded_tmp_file(), 'photo.png' );
+
+		$this->assertNull( $result['token'] );
+		$this->assertSame( 'Only valid images are allowed.', $result['error'] );
+		$this->assertSame( 400, $result['status'] );
+		$this->assertSame( array(), $this->storage->stored_paths );
+		$this->assertFalse( $this->storage->cleanup_called );
+	}
+
+	public function test_ingest_reports_a_500_when_the_file_cannot_be_stored() {
+
+		$this->detect_as( 'png', 'image/png' );
+		$this->storage->store_result = false;
+
+		$result = $this->handler->ingest( $this->non_uploaded_tmp_file(), 'photo.png' );
+
+		$this->assertNull( $result['token'] );
+		$this->assertSame( 'Could not store the file.', $result['error'] );
+		$this->assertSame( 500, $result['status'] );
+	}
+
+	public function test_ingest_names_a_nameless_file_after_its_detected_type() {
+
+		$this->detect_as( 'jpg', 'image/jpeg' );
+
+		$result = $this->handler->ingest( $this->non_uploaded_tmp_file(), '***' );
+
+		$this->assertSame( 'image.jpg', $result['token']->original_filename() );
+	}
+
+	/**
+	 * Make WordPress "detect" the given type for any file.
+	 */
+	private function detect_as( $ext, $type ) {
+		Functions\when( 'wp_check_filetype_and_ext' )->justReturn(
+			array(
+				'ext'  => $ext,
+				'type' => $type,
+			)
+		);
+		Functions\when( 'wp_getimagesize' )->justReturn( array( 40, 30 ) );
 	}
 
 	private function non_uploaded_tmp_file() {

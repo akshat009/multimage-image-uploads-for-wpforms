@@ -13,6 +13,12 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 	/** @var bool */
 	public $cleanup_called = false;
 
+	/** @var bool What store_upload() returns; set false to simulate a failed store. */
+	public $store_result = true;
+
+	/** @var string[] Paths passed to store_upload(), in order. */
+	public $stored_paths = array();
+
 	/** @var array|null Fixed return value for promote(), when set. */
 	private $promote_result = null;
 
@@ -31,6 +37,12 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 	}
 
 	public function store_upload( $tmp_name, MIUWPF_Token $token ) {
+		$this->stored_paths[] = $tmp_name;
+
+		if ( ! $this->store_result ) {
+			return false;
+		}
+
 		$size = filesize( $tmp_name );
 
 		$this->sizes[ $token->value() ] = false !== $size ? $size : 0;
