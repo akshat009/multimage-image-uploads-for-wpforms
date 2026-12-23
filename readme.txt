@@ -1,10 +1,10 @@
 === Multimage – Multiple Image & Photo Upload for WPForms ===
 Contributors: developerakshat
 Tags: wpforms, image upload, photo upload, attachments, addon
-Requires at least: 5.8
-Tested up to: 7.0
+Requires at least: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,5 +108,20 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 == Changelog ==
 
+= 2.0.0 =
+* Requires WordPress 6.9 or newer.
+* New: developer hooks to extend uploads, saving, validation and emails (see the plugin's GitHub README).
+* Improved: one shared, fully tested set of upload checks.
+* Improved: the upload field now runs on the WordPress Interactivity API.
+* Fix: an image removed while it was still uploading is no longer sent with the form.
+* Fix: an image with the wrong file extension (e.g. a PNG named photo.jpg) is saved with its real extension.
+* Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
+* Tested with WordPress 7.2.
+
 = 1.0.0 =
 * Initial release.
+
+== Upgrade Notice ==
+
+= 2.0.0 =
+Requires WordPress 6.9+. Rebuilt upload field (Interactivity API), developer hooks and several upload fixes.

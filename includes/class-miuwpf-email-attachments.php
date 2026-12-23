@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Attaches the images of a submission to the WPForms notification emails.
+ */
 final class MIUWPF_Email_Attachments {
 
 	/**
@@ -17,7 +20,7 @@ final class MIUWPF_Email_Attachments {
 	 *
 	 * @var array
 	 */
-	private $paths = [];
+	private $paths = array();
 
 	/**
 	 * Attach WordPress hooks.
@@ -25,7 +28,7 @@ final class MIUWPF_Email_Attachments {
 	 * @return void
 	 */
 	public function register_hooks() {
-		add_filter( 'wpforms_entry_email_atts', [ $this, 'filter_email' ], 10, 4 );
+		add_filter( 'wpforms_entry_email_atts', array( $this, 'filter_email' ), 10, 4 );
 	}
 
 	/**
@@ -56,14 +59,28 @@ final class MIUWPF_Email_Attachments {
 			return $email;
 		}
 
-		$attachments = [];
+		$attachments = array();
 
 		foreach ( $this->paths as $field_paths ) {
 			$attachments = array_merge( $attachments, $field_paths );
 		}
 
+		/**
+		 * Filters the image files attached to the notification email.
+		 *
+		 * Return different paths (e.g. one ZIP file) or an empty array to attach nothing.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string[] $attachments Absolute file paths.
+		 * @param array    $email       WPForms email settings.
+		 * @param array    $form_data   WPForms form data.
+		 */
+		$attachments = apply_filters( 'miuwpf_email_attachments', $attachments, $email, $form_data );
+		$attachments = is_array( $attachments ) ? array_values( array_filter( $attachments, 'is_string' ) ) : array();
+
 		if ( ! empty( $attachments ) ) {
-			$existing             = ! empty( $email['attachments'] ) ? (array) $email['attachments'] : [];
+			$existing             = ! empty( $email['attachments'] ) ? (array) $email['attachments'] : array();
 			$email['attachments'] = array_merge( $existing, $attachments );
 		}
 

@@ -14,3 +14,9 @@ vendor
 node_modules
 *.log
 .DS_Store
+package.json
+package-lock.json
+eslint.config.js
+phpcs.xml.dist
+.husky
+.editorconfig

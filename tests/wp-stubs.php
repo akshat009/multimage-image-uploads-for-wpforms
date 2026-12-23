@@ -41,10 +41,10 @@ if ( ! function_exists( 'sanitize_text_field' ) ) {
 
 if ( ! function_exists( 'sanitize_file_name' ) ) {
 	function sanitize_file_name( $filename ) {
-		$special_chars = [ '?', '[', ']', '/', '\\', '=', '<', '>', ':', ';', ',', "'", '"', '&', '$', '#', '*', '(', ')', '|', '~', '`', '!', '{', '}', '%', '+', chr( 0 ) ];
+		$special_chars = array( '?', '[', ']', '/', '\\', '=', '<', '>', ':', ';', ',', "'", '"', '&', '$', '#', '*', '(', ')', '|', '~', '`', '!', '{', '}', '%', '+', chr( 0 ) );
 
 		$filename = str_replace( $special_chars, '', (string) $filename );
-		$filename = str_replace( [ '%20', '+' ], '-', $filename );
+		$filename = str_replace( array( '%20', '+' ), '-', $filename );
 		$filename = preg_replace( '/[\r\n\t -]+/', '-', $filename );
 
 		return trim( $filename, '.-_' );

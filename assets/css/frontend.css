@@ -30,10 +30,6 @@
 	transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
-.miuwpf-wrap.is-dragover .miuwpf-btn {
-	border-style: dashed;
-}
-
 .miuwpf-btn:hover {
 	background: #f6f6f7;
 	border-color: #000;
@@ -46,6 +42,16 @@
 .miuwpf-btn:focus-visible {
 	outline: none;
 	box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.18);
+}
+
+/* Placed after the button states for lint order; it wins by specificity. */
+.miuwpf-wrap.is-dragover .miuwpf-btn {
+	border-style: dashed;
+}
+
+/* Extra picker buttons added by extensions (e.g. "Take Photo"). */
+.miuwpf-btn-extra {
+	margin-inline-start: 8px;
 }
 
 .miuwpf-btn-icon {

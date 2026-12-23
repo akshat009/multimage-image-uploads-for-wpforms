@@ -8,10 +8,16 @@
 final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 
 	/** @var array<string,int> Token value => size in bytes. */
-	private $sizes = [];
+	private $sizes = array();
 
 	/** @var bool */
 	public $cleanup_called = false;
+
+	/** @var bool What store_upload() returns; set false to simulate a failed store. */
+	public $store_result = true;
+
+	/** @var string[] Paths passed to store_upload(), in order. */
+	public $stored_paths = array();
 
 	/** @var array|null Fixed return value for promote(), when set. */
 	private $promote_result = null;
@@ -31,7 +37,15 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 	}
 
 	public function store_upload( $tmp_name, MIUWPF_Token $token ) {
-		$this->sizes[ $token->value() ] = filesize( $tmp_name ) ?: 0;
+		$this->stored_paths[] = $tmp_name;
+
+		if ( ! $this->store_result ) {
+			return false;
+		}
+
+		$size = filesize( $tmp_name );
+
+		$this->sizes[ $token->value() ] = false !== $size ? $size : 0;
 
 		return true;
 	}
@@ -44,7 +58,11 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 		return isset( $this->sizes[ $token->value() ] ) ? $this->sizes[ $token->value() ] : 0;
 	}
 
-	public function promote( MIUWPF_Token $token ) {
+	public function path( MIUWPF_Token $token ) {
+		return '/fake-tmp/' . $token->value();
+	}
+
+	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() ) {
 		return $this->promote_result;
 	}
 

@@ -31,6 +31,8 @@ require_once $includes . 'class-miuwpf-temp-storage.php';
 require_once $includes . 'class-miuwpf-upload-handler.php';
 require_once $includes . 'class-miuwpf-validator.php';
 require_once $includes . 'class-miuwpf-email-attachments.php';
+require_once $includes . 'class-miuwpf-submission.php';
+require_once $includes . 'class-miuwpf-html.php';
 
 require_once __DIR__ . '/TestCase.php';
 require_once __DIR__ . '/Doubles/FakeStorage.php';

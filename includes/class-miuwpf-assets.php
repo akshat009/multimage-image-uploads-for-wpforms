@@ -9,12 +9,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers the frontend script and style, and enqueues them only on pages that render the field.
+ */
 final class MIUWPF_Assets {
 
 	/**
-	 * Script/style handle.
+	 * Style handle.
 	 */
 	const HANDLE = 'miuwpf-frontend';
+
+	/**
+	 * Script module ID (an ES module using the Interactivity API).
+	 */
+	const MODULE = 'miuwpf-view';
 
 	/**
 	 * Attach WordPress hooks.
@@ -22,7 +30,7 @@ final class MIUWPF_Assets {
 	 * @return void
 	 */
 	public function register_hooks() {
-		add_action( 'wp_enqueue_scripts', [ $this, 'register' ] );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register' ) );
 	}
 
 	/**
@@ -35,37 +43,17 @@ final class MIUWPF_Assets {
 		wp_register_style(
 			self::HANDLE,
 			MIUWPF_PLUGIN_URL . 'assets/css/frontend.css',
-			[],
+			array(),
 			MIUWPF_VERSION
 		);
 
-		wp_register_script(
-			self::HANDLE,
-			MIUWPF_PLUGIN_URL . 'assets/js/frontend.js',
-			[],
-			MIUWPF_VERSION,
-			true
-		);
-
-		wp_localize_script(
-			self::HANDLE,
-			'miuwpfVars',
-			[
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( MIUWPF_Upload_Handler::NONCE ),
-				'i18n'    => [
-					/* translators: %d: maximum number of images allowed. */
-					'maxFiles'     => __( 'Maximum %d images allowed.', 'multimage-image-uploads-for-wpforms' ),
-					/* translators: %s: name of the rejected file. */
-					'badType'      => __( 'File type not allowed: %s', 'multimage-image-uploads-for-wpforms' ),
-					/* translators: %s: name of the rejected file. */
-					'tooLarge'     => __( 'Too large: %s', 'multimage-image-uploads-for-wpforms' ),
-					'uploadFailed' => __( 'Upload failed. Please try again.', 'multimage-image-uploads-for-wpforms' ),
-					'network'      => __( 'Upload failed. Check your connection.', 'multimage-image-uploads-for-wpforms' ),
-					'uploading'    => __( 'uploading…', 'multimage-image-uploads-for-wpforms' ),
-					'remove'       => __( 'Remove image', 'multimage-image-uploads-for-wpforms' ),
-				],
-			]
+		// Plain ES module, no build step: '@wordpress/interactivity' is resolved
+		// by WordPress' import map.
+		wp_register_script_module(
+			self::MODULE,
+			MIUWPF_PLUGIN_URL . 'assets/js/view.js',
+			array( '@wordpress/interactivity' ),
+			MIUWPF_VERSION
 		);
 	}
 
@@ -75,7 +63,31 @@ final class MIUWPF_Assets {
 	 * @return void
 	 */
 	public function enqueue() {
+
 		wp_enqueue_style( self::HANDLE );
-		wp_enqueue_script( self::HANDLE );
+		wp_enqueue_script_module( self::MODULE );
+
+		// Classic wp.hooks, so extensions can filter the upload flow from their own scripts.
+		wp_enqueue_script( 'wp-hooks' );
+
+		// Read in the store with getConfig( 'miuwpf' ); printed once in the footer.
+		wp_interactivity_config(
+			'miuwpf',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( MIUWPF_Upload_Handler::NONCE ),
+				'i18n'    => array(
+					/* translators: %d: maximum number of images allowed. */
+					'maxFiles'     => __( 'Maximum %d images allowed.', 'multimage-image-uploads-for-wpforms' ),
+					/* translators: %s: name of the rejected file. */
+					'badType'      => __( 'File type not allowed: %s', 'multimage-image-uploads-for-wpforms' ),
+					/* translators: %s: name of the rejected file. */
+					'tooLarge'     => __( 'Too large: %s', 'multimage-image-uploads-for-wpforms' ),
+					'uploadFailed' => __( 'Upload failed. Please try again.', 'multimage-image-uploads-for-wpforms' ),
+					'network'      => __( 'Upload failed. Check your connection.', 'multimage-image-uploads-for-wpforms' ),
+					'uploading'    => __( 'uploading…', 'multimage-image-uploads-for-wpforms' ),
+				),
+			)
+		);
 	}
 }
