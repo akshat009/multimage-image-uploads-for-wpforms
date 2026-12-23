@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Submit-time validation of a field's tokens: required, count, expiry, file type and size.
+ */
 final class MIUWPF_Validator {
 
 	/**
@@ -78,7 +81,7 @@ final class MIUWPF_Validator {
 					$config->max_mb()
 				);
 			}
-		}
+		}//end foreach
 
 		return null;
 	}

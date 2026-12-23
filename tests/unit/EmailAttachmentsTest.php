@@ -22,10 +22,10 @@ final class EmailAttachmentsTest extends MIUWPF_TestCase {
 
 	public function test_filter_email_returns_email_unmodified_when_nothing_collected() {
 
-		$email      = [ 'subject' => 'Hi' ];
+		$email      = array( 'subject' => 'Hi' );
 		$attachments = new MIUWPF_Email_Attachments();
 
-		$result = $attachments->filter_email( $email, [], [], [] );
+		$result = $attachments->filter_email( $email, array(), array(), array() );
 
 		$this->assertSame( $email, $result );
 	}
@@ -33,21 +33,21 @@ final class EmailAttachmentsTest extends MIUWPF_TestCase {
 	public function test_filter_email_adds_collected_paths_as_attachments() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( 1, [ '/uploads/a.jpg', '/uploads/b.jpg' ] );
+		$attachments->collect( 1, array( '/uploads/a.jpg', '/uploads/b.jpg' ) );
 
-		$result = $attachments->filter_email( [ 'subject' => 'Hi' ], [], [], [] );
+		$result = $attachments->filter_email( array( 'subject' => 'Hi' ), array(), array(), array() );
 
-		$this->assertSame( [ '/uploads/a.jpg', '/uploads/b.jpg' ], $result['attachments'] );
+		$this->assertSame( array( '/uploads/a.jpg', '/uploads/b.jpg' ), $result['attachments'] );
 		$this->assertSame( 'Hi', $result['subject'] );
 	}
 
 	public function test_filter_email_merges_paths_collected_from_multiple_fields() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( 1, [ '/uploads/a.jpg' ] );
-		$attachments->collect( 2, [ '/uploads/b.jpg', '/uploads/c.jpg' ] );
+		$attachments->collect( 1, array( '/uploads/a.jpg' ) );
+		$attachments->collect( 2, array( '/uploads/b.jpg', '/uploads/c.jpg' ) );
 
-		$result = $attachments->filter_email( [], [], [], [] );
+		$result = $attachments->filter_email( array(), array(), array(), array() );
 
 		$this->assertCount( 3, $result['attachments'] );
 		$this->assertContains( '/uploads/a.jpg', $result['attachments'] );
@@ -58,42 +58,42 @@ final class EmailAttachmentsTest extends MIUWPF_TestCase {
 	public function test_filter_email_appends_to_pre_existing_attachments() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( 1, [ '/uploads/new.jpg' ] );
+		$attachments->collect( 1, array( '/uploads/new.jpg' ) );
 
-		$result = $attachments->filter_email( [ 'attachments' => [ '/uploads/existing.pdf' ] ], [], [], [] );
+		$result = $attachments->filter_email( array( 'attachments' => array( '/uploads/existing.pdf' ) ), array(), array(), array() );
 
-		$this->assertSame( [ '/uploads/existing.pdf', '/uploads/new.jpg' ], $result['attachments'] );
+		$this->assertSame( array( '/uploads/existing.pdf', '/uploads/new.jpg' ), $result['attachments'] );
 	}
 
 	public function test_collecting_again_for_the_same_field_id_replaces_rather_than_merges() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( 1, [ '/uploads/first.jpg' ] );
-		$attachments->collect( 1, [ '/uploads/second.jpg' ] );
+		$attachments->collect( 1, array( '/uploads/first.jpg' ) );
+		$attachments->collect( 1, array( '/uploads/second.jpg' ) );
 
-		$result = $attachments->filter_email( [], [], [], [] );
+		$result = $attachments->filter_email( array(), array(), array(), array() );
 
-		$this->assertSame( [ '/uploads/second.jpg' ], $result['attachments'] );
+		$this->assertSame( array( '/uploads/second.jpg' ), $result['attachments'] );
 	}
 
 	public function test_collect_normalizes_the_field_id_with_absint() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( '5', [ '/uploads/a.jpg' ] );
-		$attachments->collect( 5, [ '/uploads/b.jpg' ] );
+		$attachments->collect( '5', array( '/uploads/a.jpg' ) );
+		$attachments->collect( 5, array( '/uploads/b.jpg' ) );
 
-		$result = $attachments->filter_email( [], [], [], [] );
+		$result = $attachments->filter_email( array(), array(), array(), array() );
 
 		// Both calls resolve to the same integer key, so the second replaces the first.
-		$this->assertSame( [ '/uploads/b.jpg' ], $result['attachments'] );
+		$this->assertSame( array( '/uploads/b.jpg' ), $result['attachments'] );
 	}
 
 	public function test_collecting_an_empty_array_still_results_in_no_attachments_key() {
 
 		$attachments = new MIUWPF_Email_Attachments();
-		$attachments->collect( 1, [] );
+		$attachments->collect( 1, array() );
 
-		$result = $attachments->filter_email( [ 'subject' => 'Hi' ], [], [], [] );
+		$result = $attachments->filter_email( array( 'subject' => 'Hi' ), array(), array(), array() );
 
 		$this->assertArrayNotHasKey( 'attachments', $result );
 	}

@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Validated upload token that links a temporary file to a form submission.
+ */
 final class MIUWPF_Token {
 
 	/**

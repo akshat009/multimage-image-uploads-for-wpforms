@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The Multi Image Upload field type registered with WPForms.
+ */
 final class MIUWPF_Field extends WPForms_Field {
 
 	/**
@@ -89,19 +92,19 @@ final class MIUWPF_Field extends WPForms_Field {
 	 */
 	public function field_options( $field ) {
 
-		$this->field_option( 'basic-options', $field, [ 'markup' => 'open' ] );
+		$this->field_option( 'basic-options', $field, array( 'markup' => 'open' ) );
 		$this->field_option( 'label', $field );
 		$this->field_option( 'description', $field );
 		$this->field_option( 'required', $field );
-		$this->field_option( 'basic-options', $field, [ 'markup' => 'close' ] );
+		$this->field_option( 'basic-options', $field, array( 'markup' => 'close' ) );
 
-		$this->field_option( 'advanced-options', $field, [ 'markup' => 'open' ] );
+		$this->field_option( 'advanced-options', $field, array( 'markup' => 'open' ) );
 		$this->field_option( 'label_hide', $field );
 		$this->text_option( $field, 'button_text', __( 'Button Text', 'multimage-image-uploads-for-wpforms' ), __( 'Text shown on the upload button.', 'multimage-image-uploads-for-wpforms' ), __( 'Upload Images', 'multimage-image-uploads-for-wpforms' ) );
 		$this->number_option( $field, 'max_files', __( 'Max File Uploads', 'multimage-image-uploads-for-wpforms' ), __( 'Maximum number of images a user can upload.', 'multimage-image-uploads-for-wpforms' ), 5 );
 		$this->text_option( $field, 'extensions', __( 'Allowed File Extensions', 'multimage-image-uploads-for-wpforms' ), __( 'Comma separated, e.g. jpg,jpeg,png,webp', 'multimage-image-uploads-for-wpforms' ), 'jpg,jpeg,png,webp' );
 		$this->number_option( $field, 'max_size', __( 'Max File Size (MB)', 'multimage-image-uploads-for-wpforms' ), __( 'Maximum size per image in megabytes.', 'multimage-image-uploads-for-wpforms' ), 5 );
-		$this->field_option( 'advanced-options', $field, [ 'markup' => 'close' ] );
+		$this->field_option( 'advanced-options', $field, array( 'markup' => 'close' ) );
 	}
 
 	/**
@@ -207,8 +210,8 @@ final class MIUWPF_Field extends WPForms_Field {
 	public function format( $field_id, $field_submit, $form_data ) {
 
 		$config = MIUWPF_Field_Config::from_field( $form_data['fields'][ $field_id ] );
-		$urls   = [];
-		$paths  = [];
+		$urls   = array();
+		$paths  = array();
 
 		foreach ( $this->tokens_from_submit( $field_submit ) as $token ) {
 
@@ -222,12 +225,12 @@ final class MIUWPF_Field extends WPForms_Field {
 
 		$this->email->collect( $field_id, $paths );
 
-		wpforms()->process->fields[ $field_id ] = [
+		wpforms()->process->fields[ $field_id ] = array(
 			'name'  => $config->label(),
 			'value' => implode( "\n", array_map( 'esc_url_raw', $urls ) ),
 			'id'    => absint( $field_id ),
 			'type'  => $this->type,
-		];
+		);
 	}
 
 	/**
@@ -239,7 +242,7 @@ final class MIUWPF_Field extends WPForms_Field {
 	 */
 	private function tokens_from_submit( $field_submit ) {
 
-		$tokens = [];
+		$tokens = array();
 
 		foreach ( (array) $field_submit as $raw ) {
 
@@ -260,33 +263,40 @@ final class MIUWPF_Field extends WPForms_Field {
 	 * @param string $slug    Option slug.
 	 * @param string $label   Label text.
 	 * @param string $tooltip Tooltip text.
-	 * @param int    $default Default value.
+	 * @param int    $default_value Default value.
 	 *
 	 * @return void
 	 */
-	private function number_option( $field, $slug, $label, $tooltip, $default ) {
+	private function number_option( $field, $slug, $label, $tooltip, $default_value ) {
 
 		$lbl = $this->field_element(
 			'label',
 			$field,
-			[
+			array(
 				'slug'    => $slug,
 				'value'   => esc_html( $label ),
 				'tooltip' => esc_html( $tooltip ),
-			],
+			),
 			false
 		);
 		$fld = $this->field_element(
 			'text',
 			$field,
-			[
+			array(
 				'slug'  => $slug,
 				'type'  => 'number',
-				'value' => ! empty( $field[ $slug ] ) ? absint( $field[ $slug ] ) : $default,
-			],
+				'value' => ! empty( $field[ $slug ] ) ? absint( $field[ $slug ] ) : $default_value,
+			),
 			false
 		);
-		$this->field_element( 'row', $field, [ 'slug' => $slug, 'content' => $lbl . $fld ] );
+		$this->field_element(
+			'row',
+			$field,
+			array(
+				'slug'    => $slug,
+				'content' => $lbl . $fld,
+			)
+		);
 	}
 
 	/**
@@ -296,31 +306,38 @@ final class MIUWPF_Field extends WPForms_Field {
 	 * @param string $slug    Option slug.
 	 * @param string $label   Label text.
 	 * @param string $tooltip Tooltip text.
-	 * @param string $default Default value.
+	 * @param string $default_value Default value.
 	 *
 	 * @return void
 	 */
-	private function text_option( $field, $slug, $label, $tooltip, $default ) {
+	private function text_option( $field, $slug, $label, $tooltip, $default_value ) {
 
 		$lbl = $this->field_element(
 			'label',
 			$field,
-			[
+			array(
 				'slug'    => $slug,
 				'value'   => esc_html( $label ),
 				'tooltip' => esc_html( $tooltip ),
-			],
+			),
 			false
 		);
 		$fld = $this->field_element(
 			'text',
 			$field,
-			[
+			array(
 				'slug'  => $slug,
-				'value' => ! empty( $field[ $slug ] ) ? sanitize_text_field( $field[ $slug ] ) : $default,
-			],
+				'value' => ! empty( $field[ $slug ] ) ? sanitize_text_field( $field[ $slug ] ) : $default_value,
+			),
 			false
 		);
-		$this->field_element( 'row', $field, [ 'slug' => $slug, 'content' => $lbl . $fld ] );
+		$this->field_element(
+			'row',
+			$field,
+			array(
+				'slug'    => $slug,
+				'content' => $lbl . $fld,
+			)
+		);
 	}
 }

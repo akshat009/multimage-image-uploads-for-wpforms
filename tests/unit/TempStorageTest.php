@@ -32,11 +32,11 @@ final class TempStorageTest extends MIUWPF_TestCase {
 		mkdir( $this->uploads_dir, 0777, true );
 
 		Functions\when( 'wp_upload_dir' )->justReturn(
-			[
+			array(
 				'basedir' => $this->uploads_dir,
 				'baseurl' => 'http://example.test/wp-content/uploads',
 				'error'   => false,
-			]
+			)
 		);
 
 		Functions\when( 'wp_mkdir_p' )->alias(
@@ -133,7 +133,7 @@ final class TempStorageTest extends MIUWPF_TestCase {
 
 	public function test_store_upload_returns_false_when_the_uploads_dir_errors() {
 
-		Functions\when( 'wp_upload_dir' )->justReturn( [ 'error' => 'disk unavailable' ] );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'error' => 'disk unavailable' ) );
 
 		$source = $this->base_dir . '/source.jpg';
 		file_put_contents( $source, 'bytes' );
@@ -187,11 +187,11 @@ final class TempStorageTest extends MIUWPF_TestCase {
 			function ( $filename, $deprecated, $bits ) use ( $final_path ) {
 				file_put_contents( $final_path, $bits );
 
-				return [
+				return array(
 					'file'  => $final_path,
 					'url'   => 'http://example.test/wp-content/uploads/' . $filename,
 					'error' => false,
-				];
+				);
 			}
 		);
 
@@ -210,7 +210,7 @@ final class TempStorageTest extends MIUWPF_TestCase {
 		$tmp_path = $this->tmp_dir_path() . '/' . $token->value();
 		file_put_contents( $tmp_path, 'image-bytes' );
 
-		Functions\when( 'wp_upload_bits' )->justReturn( [ 'error' => 'destination folder is not writable' ] );
+		Functions\when( 'wp_upload_bits' )->justReturn( array( 'error' => 'destination folder is not writable' ) );
 
 		$result = $this->storage->promote( $token );
 
@@ -242,7 +242,7 @@ final class TempStorageTest extends MIUWPF_TestCase {
 
 	public function test_cleanup_stale_does_not_throw_when_the_uploads_dir_is_unavailable() {
 
-		Functions\when( 'wp_upload_dir' )->justReturn( [ 'error' => 'disk unavailable' ] );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'error' => 'disk unavailable' ) );
 
 		$this->storage->cleanup_stale();
 

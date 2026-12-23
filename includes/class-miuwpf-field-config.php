@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Immutable, validated view of one Multi Image Upload field's builder settings.
+ */
 final class MIUWPF_Field_Config {
 
 	/**
@@ -26,7 +29,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @var string[]
 	 */
-	const HARD_EXTS = [ 'jpg', 'jpeg', 'png', 'gif', 'webp' ];
+	const HARD_EXTS = array( 'jpg', 'jpeg', 'png', 'gif', 'webp' );
 
 	/**
 	 * Maximum number of files.
@@ -91,7 +94,7 @@ final class MIUWPF_Field_Config {
 		$exts = array_filter( array_map( 'strtolower', array_map( 'trim', explode( ',', $raw ) ) ) );
 		$exts = array_values( array_intersect( $exts, self::HARD_EXTS ) );
 
-		$config->extensions = ! empty( $exts ) ? $exts : [ 'jpg', 'jpeg', 'png', 'webp' ];
+		$config->extensions = ! empty( $exts ) ? $exts : array( 'jpg', 'jpeg', 'png', 'webp' );
 
 		return $config;
 	}

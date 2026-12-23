@@ -60,7 +60,7 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 	public function test_handle_fails_with_400_when_the_files_array_is_missing_required_keys() {
 
-		$_FILES['file'] = [ 'name' => 'photo.jpg' ]; // No error/tmp_name/size.
+		$_FILES['file'] = array( 'name' => 'photo.jpg' ); // No error/tmp_name/size.
 
 		$exception = $this->expect_ajax_failure();
 
@@ -70,13 +70,13 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 	public function test_handle_fails_with_400_when_php_reports_an_upload_error() {
 
-		$_FILES['file'] = [
+		$_FILES['file'] = array(
 			'name'     => 'photo.jpg',
 			'type'     => 'image/jpeg',
 			'tmp_name' => $this->non_uploaded_tmp_file(),
 			'error'    => UPLOAD_ERR_INI_SIZE,
 			'size'     => 1000,
-		];
+		);
 
 		$exception = $this->expect_ajax_failure();
 
@@ -86,13 +86,13 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 	public function test_handle_fails_with_400_for_a_file_that_php_never_registered_as_an_upload() {
 
-		$_FILES['file'] = [
+		$_FILES['file'] = array(
 			'name'     => 'photo.jpg',
 			'type'     => 'image/jpeg',
 			'tmp_name' => $this->non_uploaded_tmp_file(),
 			'error'    => UPLOAD_ERR_OK,
 			'size'     => 1000,
-		];
+		);
 
 		$exception = $this->expect_ajax_failure();
 

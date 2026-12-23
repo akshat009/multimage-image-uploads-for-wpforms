@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Multimage – Image Uploads for WPForms
+ * Plugin Name:       Multimage – Multiple Image & Photo Upload for WPForms
  * Description:       Adds a Multi Image Upload field to the WPForms builder with instant AJAX pre-upload, per-field limits, and notification email attachments.
  * Version:           1.0.0
  * Requires at least: 5.8

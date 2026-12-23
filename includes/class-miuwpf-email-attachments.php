@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Attaches the images of a submission to the WPForms notification emails.
+ */
 final class MIUWPF_Email_Attachments {
 
 	/**
@@ -17,7 +20,7 @@ final class MIUWPF_Email_Attachments {
 	 *
 	 * @var array
 	 */
-	private $paths = [];
+	private $paths = array();
 
 	/**
 	 * Attach WordPress hooks.
@@ -25,7 +28,7 @@ final class MIUWPF_Email_Attachments {
 	 * @return void
 	 */
 	public function register_hooks() {
-		add_filter( 'wpforms_entry_email_atts', [ $this, 'filter_email' ], 10, 4 );
+		add_filter( 'wpforms_entry_email_atts', array( $this, 'filter_email' ), 10, 4 );
 	}
 
 	/**
@@ -56,14 +59,14 @@ final class MIUWPF_Email_Attachments {
 			return $email;
 		}
 
-		$attachments = [];
+		$attachments = array();
 
 		foreach ( $this->paths as $field_paths ) {
 			$attachments = array_merge( $attachments, $field_paths );
 		}
 
 		if ( ! empty( $attachments ) ) {
-			$existing             = ! empty( $email['attachments'] ) ? (array) $email['attachments'] : [];
+			$existing             = ! empty( $email['attachments'] ) ? (array) $email['attachments'] : array();
 			$email['attachments'] = array_merge( $existing, $attachments );
 		}
 

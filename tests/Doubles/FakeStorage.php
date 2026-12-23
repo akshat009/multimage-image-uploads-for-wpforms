@@ -8,7 +8,7 @@
 final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 
 	/** @var array<string,int> Token value => size in bytes. */
-	private $sizes = [];
+	private $sizes = array();
 
 	/** @var bool */
 	public $cleanup_called = false;
@@ -31,7 +31,9 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 	}
 
 	public function store_upload( $tmp_name, MIUWPF_Token $token ) {
-		$this->sizes[ $token->value() ] = filesize( $tmp_name ) ?: 0;
+		$size = filesize( $tmp_name );
+
+		$this->sizes[ $token->value() ] = false !== $size ? $size : 0;
 
 		return true;
 	}

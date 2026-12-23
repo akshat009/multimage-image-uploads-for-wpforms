@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * AJAX endpoint that receives one image, validates it and stores it temporarily.
+ */
 final class MIUWPF_Upload_Handler {
 
 	/**
@@ -47,8 +50,8 @@ final class MIUWPF_Upload_Handler {
 	 * @return void
 	 */
 	public function register_hooks() {
-		add_action( 'wp_ajax_' . self::ACTION, [ $this, 'handle' ] );
-		add_action( 'wp_ajax_nopriv_' . self::ACTION, [ $this, 'handle' ] );
+		add_action( 'wp_ajax_' . self::ACTION, array( $this, 'handle' ) );
+		add_action( 'wp_ajax_nopriv_' . self::ACTION, array( $this, 'handle' ) );
 	}
 
 	/**
@@ -99,7 +102,7 @@ final class MIUWPF_Upload_Handler {
 			$this->fail( __( 'Could not store the file.', 'multimage-image-uploads-for-wpforms' ), 500 );
 		}
 
-		wp_send_json_success( [ 'token' => $token->value() ] );
+		wp_send_json_success( array( 'token' => $token->value() ) );
 	}
 
 	/**
@@ -111,6 +114,6 @@ final class MIUWPF_Upload_Handler {
 	 * @return void
 	 */
 	private function fail( $message, $code ) {
-		wp_send_json_error( [ 'message' => esc_html( $message ) ], $code );
+		wp_send_json_error( array( 'message' => esc_html( $message ) ), $code );
 	}
 }

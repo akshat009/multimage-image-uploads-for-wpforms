@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Plugin bootstrap: creates the services and wires their hooks.
+ */
 final class MIUWPF_Plugin {
 
 	/**
@@ -79,7 +82,9 @@ final class MIUWPF_Plugin {
 		$this->email->register_hooks();
 		$upload_handler->register_hooks();
 
-		add_action( 'wpforms_loaded', [ $this, 'register_field' ] );
+		// On init, like WPForms' own fields: the field constructor translates its
+		// name, and translating on wpforms_loaded (during plugins_loaded) is too early (WP 6.7+ notice).
+		add_action( 'init', array( $this, 'register_field' ) );
 	}
 
 	/**

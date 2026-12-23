@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Filesystem storage for temporary uploads and their promotion to the uploads directory.
+ */
 final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 
 	/**
@@ -105,10 +108,10 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 			return null;
 		}
 
-		return [
+		return array(
 			'url'  => $bits['url'],
 			'file' => $bits['file'],
-		];
+		);
 	}
 
 	/**

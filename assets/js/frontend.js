@@ -12,31 +12,34 @@
 		return;
 	}
 
-	var vars = window.miuwpfVars;
+	const vars = window.miuwpfVars;
 
-	function sprintf( str, val ) {
+	// Named formatMessage, not sprintf: it only swaps the first %d/%s, so the
+	// @wordpress/valid-sprintf lint rule (meant for wp.i18n.sprintf) must not apply.
+	function formatMessage( str, val ) {
 		return str.replace( /%[ds]/, val );
 	}
 
 	function initWrap( wrap ) {
-		var input   = wrap.querySelector( '.miuwpf-input' );
-		var btn     = wrap.querySelector( '.miuwpf-btn' );
-		var list    = wrap.querySelector( '.miuwpf-list' );
-		var tokens  = wrap.querySelector( '.miuwpf-tokens' );
-		var max     = parseInt( wrap.dataset.max, 10 ) || 5;
-		var maxSize = parseInt( wrap.dataset.size, 10 ) || 5242880;
-		var exts    = ( wrap.dataset.exts || '' ).toLowerCase().split( ',' );
-		var errorEl = null;
+		const input = wrap.querySelector( '.miuwpf-input' );
+		const btn = wrap.querySelector( '.miuwpf-btn' );
+		const list = wrap.querySelector( '.miuwpf-list' );
+		const tokens = wrap.querySelector( '.miuwpf-tokens' );
+		let errorEl = null;
 
 		if ( ! input || ! btn || ! list || ! tokens ) {
 			return;
 		}
 
+		const max = parseInt( wrap.dataset.max, 10 ) || 5;
+		const maxSize = parseInt( wrap.dataset.size, 10 ) || 5242880;
+		const exts = ( wrap.dataset.exts || '' ).toLowerCase().split( ',' );
+
 		// Unwrap JCF-style fake UI if a theme wrapped our input.
 		// Such libraries init on DOM-ready, possibly after this script,
 		// so check now, on ready, on load, and once more after a delay.
 		function unjcf() {
-			var w = input.closest( '.jcf-file' );
+			const w = input.closest( '.jcf-file' );
 			if ( w ) {
 				w.parentNode.insertBefore( input, w );
 				w.remove();
@@ -71,8 +74,8 @@
 		}
 
 		function removeItem( item ) {
-			var i;
-			var inputs;
+			let i;
+			let inputs;
 			if ( item.dataset.token ) {
 				inputs = tokens.querySelectorAll( 'input' );
 				for ( i = 0; i < inputs.length; i++ ) {
@@ -86,20 +89,25 @@
 		}
 
 		function upload( file, item, status ) {
-			var fd = new FormData();
+			const fd = new FormData();
 			fd.append( 'action', 'miuwpf_upload' );
 			fd.append( 'nonce', vars.nonce );
 			fd.append( 'file', file );
 
-			window.fetch( vars.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' } )
+			window
+				.fetch( vars.ajaxUrl, {
+					method: 'POST',
+					body: fd,
+					credentials: 'same-origin',
+				} )
 				.then( function ( r ) {
 					return r.json();
 				} )
 				.then( function ( res ) {
 					if ( res && res.success && res.data && res.data.token ) {
-						var h = document.createElement( 'input' );
-						h.type  = 'hidden';
-						h.name  = wrap.dataset.name;
+						const h = document.createElement( 'input' );
+						h.type = 'hidden';
+						h.name = wrap.dataset.name;
 						h.value = res.data.token;
 						tokens.appendChild( h );
 						item.dataset.token = res.data.token;
@@ -107,7 +115,10 @@
 						status.textContent = '';
 					} else {
 						removeItem( item );
-						showError( ( res && res.data && res.data.message ) || vars.i18n.uploadFailed );
+						showError(
+							( res && res.data && res.data.message ) ||
+								vars.i18n.uploadFailed
+						);
 					}
 				} )
 				.catch( function () {
@@ -119,36 +130,40 @@
 		function addFiles( files ) {
 			clearError();
 			Array.prototype.forEach.call( files, function ( file ) {
-
 				if ( count() >= max ) {
-					showError( sprintf( vars.i18n.maxFiles, max ) );
+					showError( formatMessage( vars.i18n.maxFiles, max ) );
 					return;
 				}
 
-				var ext = ( file.name.split( '.' ).pop() || '' ).toLowerCase();
+				const ext = (
+					file.name.split( '.' ).pop() || ''
+				).toLowerCase();
 
-				if ( file.type.indexOf( 'image/' ) !== 0 || exts.indexOf( ext ) === -1 ) {
-					showError( sprintf( vars.i18n.badType, file.name ) );
+				if (
+					file.type.indexOf( 'image/' ) !== 0 ||
+					exts.indexOf( ext ) === -1
+				) {
+					showError( formatMessage( vars.i18n.badType, file.name ) );
 					return;
 				}
 
 				if ( file.size > maxSize ) {
-					showError( sprintf( vars.i18n.tooLarge, file.name ) );
+					showError( formatMessage( vars.i18n.tooLarge, file.name ) );
 					return;
 				}
 
-				var item = document.createElement( 'div' );
+				const item = document.createElement( 'div' );
 				item.className = 'miuwpf-item is-loading';
 
-				var name = document.createElement( 'span' );
+				const name = document.createElement( 'span' );
 				name.className = 'miuwpf-name';
 				name.textContent = file.name;
 
-				var status = document.createElement( 'span' );
+				const status = document.createElement( 'span' );
 				status.className = 'miuwpf-status';
 				status.textContent = vars.i18n.uploading;
 
-				var x = document.createElement( 'button' );
+				const x = document.createElement( 'button' );
 				x.type = 'button';
 				x.className = 'miuwpf-remove';
 				x.setAttribute( 'aria-label', vars.i18n.remove );
@@ -177,12 +192,18 @@
 		} );
 
 		function isFileDrag( dataTransfer ) {
-			return !! dataTransfer && Array.prototype.indexOf.call( dataTransfer.types || [], 'Files' ) !== -1;
+			return (
+				!! dataTransfer &&
+				Array.prototype.indexOf.call(
+					dataTransfer.types || [],
+					'Files'
+				) !== -1
+			);
 		}
 
 		// Counts nested enter/leave pairs so the highlight doesn't flicker
 		// as the drag moves across the button, hint, and list children.
-		var dragDepth = 0;
+		let dragDepth = 0;
 
 		wrap.addEventListener( 'dragenter', function ( e ) {
 			if ( ! isFileDrag( e.dataTransfer ) ) {
