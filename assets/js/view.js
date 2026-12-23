@@ -166,12 +166,15 @@ const { actions } = store( 'miuwpf', {
 				.closest( '.miuwpf-wrap' )
 				.querySelector( '.miuwpf-input' );
 
+			// Every button sets or clears capture before opening, so a camera
+			// button never leaks into the plain "browse" one, and the attribute
+			// is never removed while a (mobile) picker may still be reading it.
 			if ( button && button.capture ) {
 				input.setAttribute( 'capture', button.capture );
+			} else {
+				input.removeAttribute( 'capture' );
 			}
 			input.click();
-			// The picker has read it; the next plain "browse" must not use the camera.
-			input.removeAttribute( 'capture' );
 		} ),
 
 		// Sync: read the files and reset the input before the event is gone.

@@ -208,6 +208,11 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 
 		$filename = isset( $target['filename'] ) ? sanitize_file_name( (string) $target['filename'] ) : '';
 
+		// Only image extensions this plugin accepts (a filter may switch e.g. to .webp).
+		if ( ! in_array( strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) ), MIUWPF_Field_Config::HARD_EXTS, true ) ) {
+			$filename = '';
+		}
+
 		// Each folder segment is sanitized on its own, which also drops '.' and
 		// '..', so a filter can never point outside the uploads directory.
 		$raw_dir  = isset( $target['dir'] ) ? (string) $target['dir'] : '';

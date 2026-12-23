@@ -260,7 +260,9 @@ final class TempStorageTest extends MIUWPF_TestCase {
 	private function promotable( $filename = 'photo.jpg' ) {
 
 		$token = $this->token( $filename );
-		mkdir( $this->tmp_dir_path(), 0777, true );
+		if ( ! is_dir( $this->tmp_dir_path() ) ) {
+			mkdir( $this->tmp_dir_path(), 0777, true );
+		}
 		file_put_contents( $this->tmp_dir_path() . '/' . $token->value(), 'image-bytes' );
 
 		$calls   = new ArrayObject();
@@ -378,6 +380,47 @@ final class TempStorageTest extends MIUWPF_TestCase {
 
 		$this->assertSame( 'photo.jpg', $p['calls'][0]['name'] );
 		$this->assertSame( '/2026/12', $p['calls'][0]['subdir'] );
+	}
+
+	public function test_a_filtered_file_name_may_switch_to_another_image_extension() {
+
+		$p = $this->promotable( 'photo.jpg' );
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->andReturn(
+			array(
+				'dir'      => '',
+				'filename' => 'photo.webp',
+			)
+		);
+
+		$this->storage->promote( $p['token'] );
+
+		$this->assertSame( 'photo.webp', $p['calls'][0]['name'] );
+	}
+
+	public function test_a_filtered_file_name_with_a_non_image_extension_keeps_the_original_name() {
+
+		$bad = array( 'photo.svg', 'photo.html', 'photo.php', 'photo', 'photo.jpg.exe' );
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->times( count( $bad ) )->andReturnValues(
+			array_map(
+				function ( $name ) {
+					return array(
+						'dir'      => '',
+						'filename' => $name,
+					);
+				},
+				$bad
+			)
+		);
+
+		foreach ( $bad as $i => $name ) {
+			$p = $this->promotable( "photo{$i}.jpg" );
+
+			$this->storage->promote( $p['token'] );
+
+			$this->assertSame( "photo{$i}.jpg", $p['calls'][0]['name'], $name );
+		}
 	}
 
 	public function test_an_empty_filtered_file_name_keeps_the_original_name() {

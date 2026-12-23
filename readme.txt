@@ -120,3 +120,8 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 = 1.0.0 =
 * Initial release.
+
+== Upgrade Notice ==
+
+= 2.0.0 =
+Requires WordPress 6.9+. Rebuilt upload field (Interactivity API), developer hooks and several upload fixes.
