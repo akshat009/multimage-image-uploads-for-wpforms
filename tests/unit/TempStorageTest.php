@@ -11,6 +11,8 @@
  * @package MIUWPF
  */
 
+use Brain\Monkey\Actions;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 final class TempStorageTest extends MIUWPF_TestCase {
@@ -247,5 +249,242 @@ final class TempStorageTest extends MIUWPF_TestCase {
 		$this->storage->cleanup_stale();
 
 		$this->addToAssertionCount( 1 );
+	}
+
+	/**
+	 * Put a temp file in place for a token and fake wp_upload_bits(), which
+	 * (like WordPress) runs the upload_dir filter through apply_target_dir().
+	 *
+	 * @return array{token: MIUWPF_Token, calls: ArrayObject}
+	 */
+	private function promotable( $filename = 'photo.jpg' ) {
+
+		$token = $this->token( $filename );
+		mkdir( $this->tmp_dir_path(), 0777, true );
+		file_put_contents( $this->tmp_dir_path() . '/' . $token->value(), 'image-bytes' );
+
+		$calls   = new ArrayObject();
+		$storage = $this->storage;
+		$uploads = $this->uploads_dir;
+
+		Functions\when( 'wp_upload_bits' )->alias(
+			function ( $name ) use ( $calls, $storage, $uploads ) {
+				$dir = $storage->apply_target_dir(
+					array(
+						'basedir' => $uploads,
+						'baseurl' => 'http://example.test/wp-content/uploads',
+						'subdir'  => '/2026/12',
+						'path'    => $uploads . '/2026/12',
+						'url'     => 'http://example.test/wp-content/uploads/2026/12',
+						'error'   => false,
+					)
+				);
+
+				$calls[] = array(
+					'name'   => $name,
+					'subdir' => $dir['subdir'],
+				);
+
+				return array(
+					'file'  => $dir['path'] . '/' . $name,
+					'url'   => $dir['url'] . '/' . $name,
+					'error' => false,
+				);
+			}
+		);
+
+		return array(
+			'token' => $token,
+			'calls' => $calls,
+		);
+	}
+
+	public function test_promote_keeps_the_default_folder_and_name_when_nothing_filters_the_target() {
+
+		$p = $this->promotable( 'photo.jpg' );
+
+		$result = $this->storage->promote( $p['token'] );
+
+		$this->assertSame( 'photo.jpg', $p['calls'][0]['name'] );
+		$this->assertSame( '/2026/12', $p['calls'][0]['subdir'] );
+		$this->assertSame( 'http://example.test/wp-content/uploads/2026/12/photo.jpg', $result['url'] );
+	}
+
+	public function test_promote_target_filter_gets_the_default_target_and_context() {
+
+		$p      = $this->promotable( 'photo.jpg' );
+		$config = MIUWPF_Field_Config::from_field( array() );
+		$form   = array( 'id' => 7 );
+
+		Filters\expectApplied( 'miuwpf_promote_target' )
+			->once()
+			->with(
+				array(
+					'dir'      => '',
+					'filename' => 'photo.jpg',
+				),
+				$p['token'],
+				$config,
+				$form
+			);
+
+		$this->storage->promote( $p['token'], $config, $form );
+
+		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_promote_target_filter_can_change_the_folder_and_file_name() {
+
+		$p = $this->promotable();
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->andReturn(
+			array(
+				'dir'      => 'forms/contact',
+				'filename' => 'entry-42.jpg',
+			)
+		);
+
+		$result = $this->storage->promote( $p['token'] );
+
+		$this->assertSame( 'entry-42.jpg', $p['calls'][0]['name'] );
+		$this->assertSame( '/forms/contact', $p['calls'][0]['subdir'] );
+		$this->assertSame( 'http://example.test/wp-content/uploads/forms/contact/entry-42.jpg', $result['url'] );
+	}
+
+	public function test_promote_target_folder_cannot_escape_the_uploads_directory() {
+
+		$p = $this->promotable();
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->andReturn(
+			array(
+				'dir'      => '../../wp-config/..\\..//0/x',
+				'filename' => '../evil.php',
+			)
+		);
+
+		$this->storage->promote( $p['token'] );
+
+		$this->assertSame( '/wp-config/0/x', $p['calls'][0]['subdir'] );
+		$this->assertStringNotContainsString( '/', $p['calls'][0]['name'] );
+	}
+
+	public function test_a_broken_promote_target_falls_back_to_the_default() {
+
+		$p = $this->promotable( 'photo.jpg' );
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->andReturn( 'not-an-array' );
+
+		$this->storage->promote( $p['token'] );
+
+		$this->assertSame( 'photo.jpg', $p['calls'][0]['name'] );
+		$this->assertSame( '/2026/12', $p['calls'][0]['subdir'] );
+	}
+
+	public function test_an_empty_filtered_file_name_keeps_the_original_name() {
+
+		$p = $this->promotable( 'photo.jpg' );
+
+		Filters\expectApplied( 'miuwpf_promote_target' )->andReturn(
+			array(
+				'dir'      => 'x',
+				'filename' => '',
+			)
+		);
+
+		$this->storage->promote( $p['token'] );
+
+		$this->assertSame( 'photo.jpg', $p['calls'][0]['name'] );
+	}
+
+	public function test_promote_removes_its_upload_dir_filter_afterwards() {
+
+		$p = $this->promotable();
+
+		$this->storage->promote( $p['token'] );
+
+		$this->assertFalse( has_filter( 'upload_dir', array( $this->storage, 'apply_target_dir' ) ) );
+	}
+
+	public function test_apply_target_dir_leaves_the_uploads_dir_alone_outside_promote() {
+
+		$uploads = array(
+			'basedir' => '/u',
+			'baseurl' => 'http://x/u',
+			'subdir'  => '/2026/12',
+			'path'    => '/u/2026/12',
+			'url'     => 'http://x/u/2026/12',
+			'error'   => false,
+		);
+
+		$this->assertSame( $uploads, $this->storage->apply_target_dir( $uploads ) );
+	}
+
+	public function test_promoted_action_fires_with_the_result_and_context() {
+
+		$p      = $this->promotable( 'photo.jpg' );
+		$config = MIUWPF_Field_Config::from_field( array() );
+		$form   = array( 'id' => 7 );
+
+		Actions\expectDone( 'miuwpf_promoted' )
+			->once()
+			->with(
+				array(
+					'url'  => 'http://example.test/wp-content/uploads/2026/12/photo.jpg',
+					'file' => $this->uploads_dir . '/2026/12/photo.jpg',
+				),
+				$p['token'],
+				$config,
+				$form
+			);
+
+		$this->storage->promote( $p['token'], $config, $form );
+
+		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_promoted_action_does_not_fire_when_saving_fails() {
+
+		$token = $this->token();
+		mkdir( $this->tmp_dir_path(), 0777, true );
+		file_put_contents( $this->tmp_dir_path() . '/' . $token->value(), 'image-bytes' );
+
+		Functions\when( 'wp_upload_bits' )->justReturn( array( 'error' => 'not writable' ) );
+		Actions\expectDone( 'miuwpf_promoted' )->never();
+
+		$this->assertNull( $this->storage->promote( $token ) );
+	}
+
+	public function test_cleanup_ttl_filter_changes_how_old_a_file_must_be() {
+
+		mkdir( $this->tmp_dir_path(), 0777, true );
+		$file = $this->tmp_dir_path() . '/two-minutes-old.tmp';
+		file_put_contents( $file, 'x' );
+		touch( $file, time() - 120 );
+
+		Filters\expectApplied( 'miuwpf_cleanup_ttl' )->once()->with( MIUWPF_Temp_Storage::TTL )->andReturn( 60 );
+
+		$this->storage->cleanup_stale();
+
+		$this->assertFileDoesNotExist( $file );
+	}
+
+	public function test_a_broken_cleanup_ttl_falls_back_to_one_day() {
+
+		mkdir( $this->tmp_dir_path(), 0777, true );
+		$file = $this->tmp_dir_path() . '/two-minutes-old.tmp';
+		file_put_contents( $file, 'x' );
+		touch( $file, time() - 120 );
+
+		Filters\expectApplied( 'miuwpf_cleanup_ttl' )->andReturn( 0 );
+
+		$this->storage->cleanup_stale();
+
+		$this->assertFileExists( $file );
+	}
+
+	public function test_path_is_the_token_file_inside_the_tmp_dir() {
+		$token = $this->token( 'photo.jpg' );
+
+		$this->assertSame( $this->tmp_dir_path() . '/' . $token->value(), $this->storage->path( $token ) );
 	}
 }

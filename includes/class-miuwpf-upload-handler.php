@@ -117,6 +117,19 @@ final class MIUWPF_Upload_Handler {
 			return $this->ingest_error( __( 'Could not store the file.', 'multimage-image-uploads-for-wpforms' ), 500 );
 		}
 
+		/**
+		 * Fires after an image passed the checks and was saved to temp storage.
+		 *
+		 * The file may be processed in place here (e.g. strip EXIF/GPS data).
+		 * It is checked again on submit, so size changes are fine.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string       $path  Absolute path of the stored temp file.
+		 * @param MIUWPF_Token $token The file's upload token.
+		 */
+		do_action( 'miuwpf_after_temp_store', $this->storage->path( $token ), $token );
+
 		return array(
 			'token'  => $token,
 			'error'  => null,

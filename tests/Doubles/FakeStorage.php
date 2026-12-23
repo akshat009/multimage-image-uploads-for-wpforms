@@ -58,7 +58,11 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 		return isset( $this->sizes[ $token->value() ] ) ? $this->sizes[ $token->value() ] : 0;
 	}
 
-	public function promote( MIUWPF_Token $token ) {
+	public function path( MIUWPF_Token $token ) {
+		return '/fake-tmp/' . $token->value();
+	}
+
+	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() ) {
 		return $this->promote_result;
 	}
 

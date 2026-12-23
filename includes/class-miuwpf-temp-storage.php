@@ -29,6 +29,13 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	const TTL = DAY_IN_SECONDS;
 
 	/**
+	 * Folder inside uploads for the promote() in progress ('' = WordPress default).
+	 *
+	 * @var string
+	 */
+	private $target_dir = '';
+
+	/**
 	 * Store an uploaded file under the given token.
 	 *
 	 * The caller (MIUWPF_Upload_Handler) has already verified the
@@ -82,11 +89,15 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	/**
 	 * Move a stored file into the permanent uploads directory.
 	 *
-	 * @param MIUWPF_Token $token Token.
+	 * @since 2.0.0 Added $config and $form_data, and the promote hooks.
+	 *
+	 * @param MIUWPF_Token             $token     Token.
+	 * @param MIUWPF_Field_Config|null $config    Field configuration.
+	 * @param array                    $form_data WPForms form data.
 	 *
 	 * @return array|null Array with 'url' and 'file' keys, or null on failure.
 	 */
-	public function promote( MIUWPF_Token $token ) {
+	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() ) {
 
 		$path = $this->path( $token );
 
@@ -100,7 +111,36 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 			return null;
 		}
 
-		$bits = wp_upload_bits( $token->original_filename(), null, $contents );
+		$default = array(
+			'dir'      => '',
+			'filename' => $token->original_filename(),
+		);
+
+		/**
+		 * Filters where a submitted image is saved.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param array                    $target    {
+		 *     @type string $dir      Folder inside the uploads directory, e.g. 'forms/contact'.
+		 *                            '' keeps WordPress' default (year/month) folder.
+		 *     @type string $filename File name. WordPress adds a suffix if it already exists.
+		 * }
+		 * @param MIUWPF_Token             $token     The file's upload token.
+		 * @param MIUWPF_Field_Config|null $config    Field configuration.
+		 * @param array                    $form_data WPForms form data.
+		 */
+		$target = $this->sanitize_target( apply_filters( 'miuwpf_promote_target', $default, $token, $config, $form_data ), $default );
+
+		// wp_upload_bits() has no folder argument, so point the upload_dir filter
+		// at the target folder just for this one call.
+		$this->target_dir = $target['dir'];
+		add_filter( 'upload_dir', array( $this, 'apply_target_dir' ) );
+
+		$bits = wp_upload_bits( $target['filename'], null, $contents );
+
+		remove_filter( 'upload_dir', array( $this, 'apply_target_dir' ) );
+		$this->target_dir = '';
 
 		wp_delete_file( $path );
 
@@ -108,9 +148,74 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 			return null;
 		}
 
-		return array(
+		$result = array(
 			'url'  => $bits['url'],
 			'file' => $bits['file'],
+		);
+
+		/**
+		 * Fires after a submitted image was saved to its permanent location.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param array                    $result    'url' and 'file' (absolute path) of the saved image.
+		 * @param MIUWPF_Token             $token     The file's upload token.
+		 * @param MIUWPF_Field_Config|null $config    Field configuration.
+		 * @param array                    $form_data WPForms form data.
+		 */
+		do_action( 'miuwpf_promoted', $result, $token, $config, $form_data );
+
+		return $result;
+	}
+
+	/**
+	 * Point the uploads dir at the current promote target folder.
+	 *
+	 * Public only because WordPress calls it as an upload_dir filter.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array $uploads wp_upload_dir() data.
+	 *
+	 * @return array
+	 */
+	public function apply_target_dir( $uploads ) {
+
+		if ( '' === $this->target_dir || ! empty( $uploads['error'] ) ) {
+			return $uploads;
+		}
+
+		$uploads['subdir'] = '/' . $this->target_dir;
+		$uploads['path']   = $uploads['basedir'] . $uploads['subdir'];
+		$uploads['url']    = $uploads['baseurl'] . $uploads['subdir'];
+
+		return $uploads;
+	}
+
+	/**
+	 * Clean up a filtered promote target; anything unusable falls back to the default.
+	 *
+	 * @param mixed $target  Filtered target.
+	 * @param array $fallback Default target.
+	 *
+	 * @return array{dir: string, filename: string}
+	 */
+	private function sanitize_target( $target, array $fallback ) {
+
+		if ( ! is_array( $target ) ) {
+			return $fallback;
+		}
+
+		$filename = isset( $target['filename'] ) ? sanitize_file_name( (string) $target['filename'] ) : '';
+
+		// Each folder segment is sanitized on its own, which also drops '.' and
+		// '..', so a filter can never point outside the uploads directory.
+		$raw_dir  = isset( $target['dir'] ) ? (string) $target['dir'] : '';
+		$segments = array_filter( array_map( 'sanitize_file_name', preg_split( '#[\\\\/]+#', $raw_dir ) ), 'strlen' );
+
+		return array(
+			'dir'      => implode( '/', $segments ),
+			'filename' => '' !== $filename ? $filename : $fallback['filename'],
 		);
 	}
 
@@ -127,6 +232,16 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 			return;
 		}
 
+		/**
+		 * Filters how old, in seconds, an unsubmitted temp upload must be before it is deleted.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param int $ttl Age in seconds (default one day).
+		 */
+		$ttl = (int) apply_filters( 'miuwpf_cleanup_ttl', self::TTL );
+		$ttl = $ttl > 0 ? $ttl : self::TTL;
+
 		$files = glob( $dir . '/*' );
 
 		if ( ! is_array( $files ) ) {
@@ -137,7 +252,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 			if (
 				is_file( $file )
 				&& 'index.html' !== basename( $file )
-				&& ( time() - (int) filemtime( $file ) ) > self::TTL
+				&& ( time() - (int) filemtime( $file ) ) > $ttl
 			) {
 				wp_delete_file( $file );
 			}
@@ -147,11 +262,13 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	/**
 	 * Absolute path for a token, empty string when the dir is unavailable.
 	 *
+	 * @since 2.0.0 Public (part of MIUWPF_Storage).
+	 *
 	 * @param MIUWPF_Token $token Token.
 	 *
 	 * @return string
 	 */
-	private function path( MIUWPF_Token $token ) {
+	public function path( MIUWPF_Token $token ) {
 
 		$dir = $this->dir();
 

@@ -39,6 +39,34 @@ WPForms Lite does not include an image or photo upload field. Multimage solves t
 
 When a visitor selects images, each file uploads immediately to a temporary folder through a secured AJAX endpoint. Lightweight tokens travel with the form submission, and on successful submission the files move into the standard WordPress uploads directory.
 
+## Developer hooks
+
+Since 2.0.0 the plugin can be extended without editing it. All hooks are prefixed `miuwpf_`.
+
+| Hook | Type | Arguments | Use it to |
+|---|---|---|---|
+| `miuwpf_field_options` | action | `$field, $field_obj` | Add option rows or a section to the field in the form builder |
+| `miuwpf_field_display_attrs` | filter | `$attrs, $field, $form_data` | Add `data-*` settings to the field wrapper for your script (other attributes are dropped) |
+| `miuwpf_hard_max_size` | filter | `$bytes` (default `10485760`) | Raise or lower the hard per-file size cap |
+| `miuwpf_after_temp_store` | action | `$path, $token` | Process an upload in place right after it is stored (e.g. strip EXIF) |
+| `miuwpf_validate_image` | filter | `$error, $path, $config` | Reject a stored image on submit by returning an error message |
+| `miuwpf_promote_target` | filter | `$target, $token, $config, $form_data` | Change the folder (`dir`, inside uploads) and `filename` an image is saved to |
+| `miuwpf_promoted` | action | `$result, $token, $config, $form_data` | React to an image saved to its final place (`url`, `file`) |
+| `miuwpf_email_attachments` | filter | `$paths, $email, $form_data` | Change the files attached to the notification email |
+| `miuwpf_submission_complete` | action | `$field_results, $fields, $entry, $form_data` | Get every saved image of a submission at once |
+| `miuwpf_cleanup_ttl` | filter | `$seconds` (default `86400`) | Change how long unsubmitted uploads are kept |
+
+For files built on the server (for example from chunked uploads), `MIUWPF_Plugin::instance()->ingest_file( $path, $name )` runs the same checks as a normal upload and returns a token (or `null` if the file is rejected).
+
+Example: save images into a folder per form.
+
+```php
+add_filter( 'miuwpf_promote_target', function ( $target, $token, $config, $form_data ) {
+	$target['dir'] = 'form-uploads/form-' . absint( $form_data['id'] );
+	return $target;
+}, 10, 4 );
+```
+
 ## Development
 
 This repo includes the full development setup — PHPUnit tests with [Brain Monkey](https://github.com/Brain-WP/BrainMonkey) for mocking WordPress core functions:

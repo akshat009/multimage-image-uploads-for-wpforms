@@ -43,13 +43,28 @@ interface MIUWPF_Storage {
 	public function size( MIUWPF_Token $token );
 
 	/**
-	 * Move a stored file into the permanent uploads directory.
+	 * Absolute path of the stored file for a token ('' when storage is unavailable).
+	 *
+	 * @since 2.0.0
 	 *
 	 * @param MIUWPF_Token $token Token.
 	 *
+	 * @return string
+	 */
+	public function path( MIUWPF_Token $token );
+
+	/**
+	 * Move a stored file into the permanent uploads directory.
+	 *
+	 * @since 2.0.0 Added $config and $form_data (passed on to the promote hooks).
+	 *
+	 * @param MIUWPF_Token             $token     Token.
+	 * @param MIUWPF_Field_Config|null $config    Field configuration.
+	 * @param array                    $form_data WPForms form data.
+	 *
 	 * @return array|null Array with 'url' and 'file' keys, or null on failure.
 	 */
-	public function promote( MIUWPF_Token $token );
+	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() );
 
 	/**
 	 * Delete stale stored files.

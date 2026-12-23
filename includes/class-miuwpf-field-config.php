@@ -123,7 +123,33 @@ final class MIUWPF_Field_Config {
 	 * @return int
 	 */
 	public function max_bytes() {
-		return (int) min( $this->max_mb * 1024 * 1024, self::HARD_MAX_SIZE );
+		return (int) min( $this->max_mb * 1024 * 1024, self::hard_max_size() );
+	}
+
+	/**
+	 * Hard per-file size cap in bytes. No field setting can go above it.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return int
+	 */
+	public static function hard_max_size() {
+
+		/**
+		 * Filters the hard per-file size cap, in bytes (default 10 MB).
+		 *
+		 * The field's "Max File Size" setting is always capped at this. Raise it
+		 * only together with an upload method that can carry large files
+		 * (e.g. chunked uploads), since PHP's own upload limits still apply.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param int $bytes Cap in bytes.
+		 */
+		$bytes = (int) apply_filters( 'miuwpf_hard_max_size', self::HARD_MAX_SIZE );
+
+		// A broken filter (0, negative, non-numeric) must not disable uploads.
+		return $bytes > 0 ? $bytes : self::HARD_MAX_SIZE;
 	}
 
 	/**

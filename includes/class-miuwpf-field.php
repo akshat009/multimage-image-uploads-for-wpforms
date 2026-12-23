@@ -49,23 +49,33 @@ final class MIUWPF_Field extends WPForms_Field {
 	private $assets;
 
 	/**
+	 * Submission collector.
+	 *
+	 * @var MIUWPF_Submission
+	 */
+	private $submission;
+
+	/**
 	 * Constructor with injected dependencies.
 	 *
-	 * @param MIUWPF_Storage           $storage   Storage backend.
-	 * @param MIUWPF_Validator         $validator Validator.
-	 * @param MIUWPF_Email_Attachments $email     Email collector.
-	 * @param MIUWPF_Assets            $assets    Assets service.
+	 * @param MIUWPF_Storage           $storage    Storage backend.
+	 * @param MIUWPF_Validator         $validator  Validator.
+	 * @param MIUWPF_Email_Attachments $email      Email collector.
+	 * @param MIUWPF_Assets            $assets     Assets service.
+	 * @param MIUWPF_Submission        $submission Submission collector.
 	 */
 	public function __construct(
 		MIUWPF_Storage $storage,
 		MIUWPF_Validator $validator,
 		MIUWPF_Email_Attachments $email,
-		MIUWPF_Assets $assets
+		MIUWPF_Assets $assets,
+		MIUWPF_Submission $submission
 	) {
-		$this->storage   = $storage;
-		$this->validator = $validator;
-		$this->email     = $email;
-		$this->assets    = $assets;
+		$this->storage    = $storage;
+		$this->validator  = $validator;
+		$this->email      = $email;
+		$this->assets     = $assets;
+		$this->submission = $submission;
 
 		parent::__construct();
 	}
@@ -105,6 +115,19 @@ final class MIUWPF_Field extends WPForms_Field {
 		$this->text_option( $field, 'extensions', __( 'Allowed File Extensions', 'multimage-image-uploads-for-wpforms' ), __( 'Comma separated, e.g. jpg,jpeg,png,webp', 'multimage-image-uploads-for-wpforms' ), 'jpg,jpeg,png,webp' );
 		$this->number_option( $field, 'max_size', __( 'Max File Size (MB)', 'multimage-image-uploads-for-wpforms' ), __( 'Maximum size per image in megabytes.', 'multimage-image-uploads-for-wpforms' ), 5 );
 		$this->field_option( 'advanced-options', $field, array( 'markup' => 'close' ) );
+
+		/**
+		 * Fires after the field's option panels in the form builder.
+		 *
+		 * Use it to add more option rows or a whole section; $field_obj gives
+		 * access to WPForms' field_option() / field_element() helpers.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param array        $field     Field settings.
+		 * @param MIUWPF_Field $field_obj This field type.
+		 */
+		do_action( 'miuwpf_field_options', $field, $this );
 	}
 
 	/**
@@ -153,9 +176,32 @@ final class MIUWPF_Field extends WPForms_Field {
 		$config = MIUWPF_Field_Config::from_field( $field );
 		$accept = '.' . implode( ',.', $config->extensions() );
 
+		$defaults = array(
+			'data-name' => sprintf( 'wpforms[fields][%d][]', absint( $field['id'] ) ),
+			'data-max'  => absint( $config->max_files() ),
+			'data-size' => absint( $config->max_bytes() ),
+			'data-exts' => implode( ',', $config->extensions() ),
+		);
+
+		/**
+		 * Filters the data-* attributes of the field's wrapper element.
+		 *
+		 * The frontend script reads its settings from these. Only data-*
+		 * attributes are output.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param array $attrs     Attribute name => value.
+		 * @param array $field     Field settings.
+		 * @param array $form_data Form data.
+		 */
+		$attrs = apply_filters( 'miuwpf_field_display_attrs', $defaults, $field, $form_data );
+		$attrs = is_array( $attrs ) ? $attrs : $defaults;
+
 		printf(
-			'<div class="miuwpf-wrap" data-name="wpforms[fields][%1$d][]" data-max="%2$d" data-size="%3$d" data-exts="%4$s">
-				<input type="file" class="miuwpf-input jcf-ignore" accept="%5$s" multiple hidden>
+			// MIUWPF_Html::data_attrs() only allows data-* names and escapes every value.
+			'<div class="miuwpf-wrap"%1$s>
+				<input type="file" class="miuwpf-input jcf-ignore" accept="%2$s" multiple hidden>
 				<button type="button" class="miuwpf-btn">
 					<span class="miuwpf-btn-icon" aria-hidden="true">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -163,16 +209,13 @@ final class MIUWPF_Field extends WPForms_Field {
 							<path d="M4 16V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
 					</span>
-					<span class="miuwpf-btn-label">%6$s</span>
+					<span class="miuwpf-btn-label">%3$s</span>
 				</button>
-				<p class="miuwpf-hint">%7$s</p>
+				<p class="miuwpf-hint">%4$s</p>
 				<div class="miuwpf-list"></div>
 				<div class="miuwpf-tokens"></div>
 			</div>',
-			absint( $field['id'] ),
-			absint( $config->max_files() ),
-			absint( $config->max_bytes() ),
-			esc_attr( implode( ',', $config->extensions() ) ),
+			MIUWPF_Html::data_attrs( $attrs ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside data_attrs().
 			esc_attr( $accept ),
 			esc_html( $config->button_text() ),
 			esc_html__( 'or drag and drop images here', 'multimage-image-uploads-for-wpforms' )
@@ -213,17 +256,21 @@ final class MIUWPF_Field extends WPForms_Field {
 		$urls   = array();
 		$paths  = array();
 
+		$results = array();
+
 		foreach ( $this->tokens_from_submit( $field_submit ) as $token ) {
 
-			$result = $this->storage->promote( $token );
+			$result = $this->storage->promote( $token, $config, $form_data );
 
 			if ( null !== $result ) {
-				$urls[]  = $result['url'];
-				$paths[] = $result['file'];
+				$urls[]    = $result['url'];
+				$paths[]   = $result['file'];
+				$results[] = $result;
 			}
 		}
 
 		$this->email->collect( $field_id, $paths );
+		$this->submission->collect( $field_id, $results );
 
 		wpforms()->process->fields[ $field_id ] = array(
 			'name'  => $config->label(),

@@ -29,6 +29,8 @@ require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-temp-storage.php';
 require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-upload-handler.php';
 require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-validator.php';
 require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-email-attachments.php';
+require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-submission.php';
+require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-html.php';
 require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-assets.php';
 require_once MIUWPF_PLUGIN_DIR . 'includes/class-miuwpf-plugin.php';
 

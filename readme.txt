@@ -110,6 +110,8 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 = 2.0.0 =
 * Requires WordPress 6.9 or newer.
+* New: developer hooks to extend uploads, saving, validation and emails (see the plugin's GitHub README).
+* Improved: one shared, fully tested set of upload checks.
 * Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
 * Tested with WordPress 7.2.
 

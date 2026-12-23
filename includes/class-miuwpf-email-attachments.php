@@ -65,6 +65,20 @@ final class MIUWPF_Email_Attachments {
 			$attachments = array_merge( $attachments, $field_paths );
 		}
 
+		/**
+		 * Filters the image files attached to the notification email.
+		 *
+		 * Return different paths (e.g. one ZIP file) or an empty array to attach nothing.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string[] $attachments Absolute file paths.
+		 * @param array    $email       WPForms email settings.
+		 * @param array    $form_data   WPForms form data.
+		 */
+		$attachments = apply_filters( 'miuwpf_email_attachments', $attachments, $email, $form_data );
+		$attachments = is_array( $attachments ) ? array_values( array_filter( $attachments, 'is_string' ) ) : array();
+
 		if ( ! empty( $attachments ) ) {
 			$existing             = ! empty( $email['attachments'] ) ? (array) $email['attachments'] : array();
 			$email['attachments'] = array_merge( $existing, $attachments );

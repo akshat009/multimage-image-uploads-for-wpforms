@@ -47,6 +47,13 @@ final class MIUWPF_Plugin {
 	private $email;
 
 	/**
+	 * Submission collector.
+	 *
+	 * @var MIUWPF_Submission
+	 */
+	private $submission;
+
+	/**
 	 * Upload handler (AJAX endpoint and shared ingest path).
 	 *
 	 * @var MIUWPF_Upload_Handler
@@ -81,12 +88,14 @@ final class MIUWPF_Plugin {
 
 		$this->storage = new MIUWPF_Temp_Storage();
 		$this->assets  = new MIUWPF_Assets();
-		$this->email   = new MIUWPF_Email_Attachments();
+		$this->email      = new MIUWPF_Email_Attachments();
+		$this->submission = new MIUWPF_Submission();
 
 		$this->upload_handler = new MIUWPF_Upload_Handler( $this->storage );
 
 		$this->assets->register_hooks();
 		$this->email->register_hooks();
+		$this->submission->register_hooks();
 		$this->upload_handler->register_hooks();
 
 		// On init, like WPForms' own fields: the field constructor translates its
@@ -111,7 +120,8 @@ final class MIUWPF_Plugin {
 			$this->storage,
 			new MIUWPF_Validator( $this->storage ),
 			$this->email,
-			$this->assets
+			$this->assets,
+			$this->submission
 		);
 	}
 
