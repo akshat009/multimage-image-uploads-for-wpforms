@@ -116,7 +116,8 @@ final class MIUWPF_Validator {
 	 * @param string $path Absolute path of the file to check.
 	 * @param string $name Sanitized original file name (used for the extension check).
 	 *
-	 * @return array{error: string|null, ext: string} Error message (null when valid) and the detected extension.
+	 * @return array{error: string|null, ext: string, name: string} Error message (null when valid), the detected
+	 *                                                       extension, and the file name with its real extension.
 	 */
 	public static function check_image_file( $path, $name ) {
 
@@ -126,6 +127,7 @@ final class MIUWPF_Validator {
 			return array(
 				'error' => __( 'Upload failed. Please try again.', 'multimage-image-uploads-for-wpforms' ),
 				'ext'   => '',
+				'name'  => $name,
 			);
 		}
 
@@ -134,6 +136,7 @@ final class MIUWPF_Validator {
 			return array(
 				'error' => __( 'File is too large.', 'multimage-image-uploads-for-wpforms' ),
 				'ext'   => '',
+				'name'  => $name,
 			);
 		}
 
@@ -149,12 +152,18 @@ final class MIUWPF_Validator {
 			return array(
 				'error' => __( 'Only valid images are allowed.', 'multimage-image-uploads-for-wpforms' ),
 				'ext'   => $ext,
+				'name'  => $name,
 			);
 		}
+
+		// WordPress gives the name with the real extension when the given one
+		// is wrong (e.g. a PNG called photo.jpg), so the saved file matches its content.
+		$proper = ! empty( $check['proper_filename'] ) ? sanitize_file_name( (string) $check['proper_filename'] ) : '';
 
 		return array(
 			'error' => null,
 			'ext'   => $ext,
+			'name'  => '' !== $proper ? $proper : $name,
 		);
 	}
 }

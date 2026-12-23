@@ -166,6 +166,22 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 		$this->assertSame( 500, $result['status'] );
 	}
 
+	public function test_ingest_saves_a_misnamed_image_under_its_real_extension() {
+
+		Functions\when( 'wp_check_filetype_and_ext' )->justReturn(
+			array(
+				'ext'             => 'png',
+				'type'            => 'image/png',
+				'proper_filename' => 'photo.png',
+			)
+		);
+		Functions\when( 'wp_getimagesize' )->justReturn( array( 40, 30 ) );
+
+		$result = $this->handler->ingest( $this->non_uploaded_tmp_file(), 'photo.jpg' );
+
+		$this->assertSame( 'photo.png', $result['token']->original_filename() );
+	}
+
 	public function test_ingest_names_a_nameless_file_after_its_detected_type() {
 
 		$this->detect_as( 'jpg', 'image/jpeg' );

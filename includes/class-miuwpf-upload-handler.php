@@ -110,7 +110,7 @@ final class MIUWPF_Upload_Handler {
 
 		$this->storage->cleanup_stale();
 
-		$name  = '' !== $name ? $name : 'image.' . $check['ext'];
+		$name  = '' !== $check['name'] ? $check['name'] : 'image.' . $check['ext'];
 		$token = MIUWPF_Token::generate( $name );
 
 		if ( ! $this->storage->store_upload( $path, $token ) ) {

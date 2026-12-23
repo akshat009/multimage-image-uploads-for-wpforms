@@ -94,6 +94,28 @@ final class ImageCheckTest extends MIUWPF_TestCase {
 		$this->assertNull( MIUWPF_Validator::check_image_file( $path, 'photo.png' )['error'] );
 	}
 
+	public function test_a_file_with_the_wrong_extension_gets_its_real_one() {
+		Functions\when( 'wp_check_filetype_and_ext' )->justReturn(
+			array(
+				'ext'             => 'png',
+				'type'            => 'image/png',
+				'proper_filename' => 'photo.png',
+			)
+		);
+		Functions\when( 'wp_getimagesize' )->justReturn( array( 1, 1 ) );
+
+		$result = MIUWPF_Validator::check_image_file( $this->file_of_size( 100 ), 'photo.jpg' );
+
+		$this->assertNull( $result['error'] );
+		$this->assertSame( 'photo.png', $result['name'] );
+	}
+
+	public function test_a_correctly_named_file_keeps_its_name() {
+		$this->detect( 'png', 'image/png' );
+
+		$this->assertSame( 'photo.png', MIUWPF_Validator::check_image_file( $this->file_of_size( 100 ), 'photo.png' )['name'] );
+	}
+
 	public function test_a_missing_file_fails_as_an_upload_error() {
 		$result = MIUWPF_Validator::check_image_file( sys_get_temp_dir() . '/miuwpf-does-not-exist.png', 'photo.png' );
 

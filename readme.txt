@@ -114,6 +114,7 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 * Improved: one shared, fully tested set of upload checks.
 * Improved: the upload field now runs on the WordPress Interactivity API.
 * Fix: an image removed while it was still uploading is no longer sent with the form.
+* Fix: an image with the wrong file extension (e.g. a PNG named photo.jpg) is saved with its real extension.
 * Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
 * Tested with WordPress 7.2.
 
