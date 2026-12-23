@@ -15,9 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class MIUWPF_Assets {
 
 	/**
-	 * Script/style handle.
+	 * Style handle.
 	 */
 	const HANDLE = 'miuwpf-frontend';
+
+	/**
+	 * Script module ID (an ES module using the Interactivity API).
+	 */
+	const MODULE = 'miuwpf-view';
 
 	/**
 	 * Attach WordPress hooks.
@@ -42,17 +47,32 @@ final class MIUWPF_Assets {
 			MIUWPF_VERSION
 		);
 
-		wp_register_script(
-			self::HANDLE,
-			MIUWPF_PLUGIN_URL . 'assets/js/frontend.js',
-			array(),
-			MIUWPF_VERSION,
-			true
+		// Plain ES module, no build step: '@wordpress/interactivity' is resolved
+		// by WordPress' import map.
+		wp_register_script_module(
+			self::MODULE,
+			MIUWPF_PLUGIN_URL . 'assets/js/view.js',
+			array( '@wordpress/interactivity' ),
+			MIUWPF_VERSION
 		);
+	}
 
-		wp_localize_script(
-			self::HANDLE,
-			'miuwpfVars',
+	/**
+	 * Enqueue the registered assets (called when the field renders).
+	 *
+	 * @return void
+	 */
+	public function enqueue() {
+
+		wp_enqueue_style( self::HANDLE );
+		wp_enqueue_script_module( self::MODULE );
+
+		// Classic wp.hooks, so extensions can filter the upload flow from their own scripts.
+		wp_enqueue_script( 'wp-hooks' );
+
+		// Read in the store with getConfig( 'miuwpf' ); printed once in the footer.
+		wp_interactivity_config(
+			'miuwpf',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( MIUWPF_Upload_Handler::NONCE ),
@@ -66,19 +86,8 @@ final class MIUWPF_Assets {
 					'uploadFailed' => __( 'Upload failed. Please try again.', 'multimage-image-uploads-for-wpforms' ),
 					'network'      => __( 'Upload failed. Check your connection.', 'multimage-image-uploads-for-wpforms' ),
 					'uploading'    => __( 'uploading…', 'multimage-image-uploads-for-wpforms' ),
-					'remove'       => __( 'Remove image', 'multimage-image-uploads-for-wpforms' ),
 				),
 			)
 		);
-	}
-
-	/**
-	 * Enqueue the registered assets (called when the field renders).
-	 *
-	 * @return void
-	 */
-	public function enqueue() {
-		wp_enqueue_style( self::HANDLE );
-		wp_enqueue_script( self::HANDLE );
 	}
 }

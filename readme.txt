@@ -112,6 +112,8 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 * Requires WordPress 6.9 or newer.
 * New: developer hooks to extend uploads, saving, validation and emails (see the plugin's GitHub README).
 * Improved: one shared, fully tested set of upload checks.
+* Improved: the upload field now runs on the WordPress Interactivity API.
+* Fix: an image removed while it was still uploading is no longer sent with the form.
 * Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
 * Tested with WordPress 7.2.
 

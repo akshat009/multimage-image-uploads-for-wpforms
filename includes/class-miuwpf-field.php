@@ -198,27 +198,58 @@ final class MIUWPF_Field extends WPForms_Field {
 		$attrs = apply_filters( 'miuwpf_field_display_attrs', $defaults, $field, $form_data );
 		$attrs = is_array( $attrs ) ? $attrs : $defaults;
 
+		// Starting state of this field's Interactivity context; callbacks.init
+		// fills the settings from the data-* attributes above.
+		$context = array(
+			'name'       => '',
+			'max'        => 5,
+			'maxSize'    => 0,
+			'exts'       => array(),
+			'items'      => array(),
+			'buttons'    => array(),
+			'error'      => '',
+			'errorSeq'   => 0,
+			'isDragOver' => false,
+			'dragDepth'  => 0,
+		);
+
 		printf(
 			// MIUWPF_Html::data_attrs() only allows data-* names and escapes every value.
-			'<div class="miuwpf-wrap"%1$s>
-				<input type="file" class="miuwpf-input jcf-ignore" accept="%2$s" multiple hidden>
-				<button type="button" class="miuwpf-btn">
+			'<div class="miuwpf-wrap" data-wp-interactive="miuwpf" %1$s data-wp-init="callbacks.init" data-wp-class--is-dragover="context.isDragOver" data-wp-on--dragenter="actions.dragEnter" data-wp-on--dragover="actions.dragOver" data-wp-on--dragleave="actions.dragLeave" data-wp-on--drop="actions.drop"%2$s>
+				<input type="file" class="miuwpf-input jcf-ignore" accept="%3$s" multiple hidden data-wp-on--change="actions.selectFiles">
+				<button type="button" class="miuwpf-btn" data-wp-on--click="actions.openPicker">
 					<span class="miuwpf-btn-icon" aria-hidden="true">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path d="M12 16V4M12 4L7 9M12 4L17 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 							<path d="M4 16V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
 					</span>
-					<span class="miuwpf-btn-label">%3$s</span>
+					<span class="miuwpf-btn-label">%4$s</span>
 				</button>
-				<p class="miuwpf-hint">%4$s</p>
-				<div class="miuwpf-list"></div>
-				<div class="miuwpf-tokens"></div>
+				<template data-wp-each--button="context.buttons" data-wp-each-key="context.button.id">
+					<button type="button" class="miuwpf-btn miuwpf-btn-extra" data-wp-on--click="actions.openPicker">
+						<span class="miuwpf-btn-label" data-wp-text="context.button.label"></span>
+					</button>
+				</template>
+				<p class="miuwpf-hint">%5$s</p>
+				<div class="miuwpf-list">
+					<template data-wp-each--item="context.items" data-wp-each-key="context.item.id">
+						<div class="miuwpf-item" data-wp-class--is-loading="context.item.loading" data-wp-bind--data-item-id="context.item.id">
+							<button type="button" class="miuwpf-remove" aria-label="%6$s" data-wp-on--click="actions.remove">&times;</button>
+							<span class="miuwpf-name" data-wp-text="context.item.name"></span>
+							<span class="miuwpf-status" data-wp-text="context.item.status"></span>
+							<input type="hidden" data-wp-bind--name="context.name" data-wp-bind--value="context.item.token" data-wp-bind--disabled="!context.item.token">
+						</div>
+					</template>
+				</div>
+				<div class="miuwpf-error" role="alert" hidden data-wp-bind--hidden="!context.error" data-wp-text="context.error"></div>
 			</div>',
+			wp_interactivity_data_wp_context( $context ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core helper, returns an escaped attribute.
 			MIUWPF_Html::data_attrs( $attrs ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside data_attrs().
 			esc_attr( $accept ),
 			esc_html( $config->button_text() ),
-			esc_html__( 'or drag and drop images here', 'multimage-image-uploads-for-wpforms' )
+			esc_html__( 'or drag and drop images here', 'multimage-image-uploads-for-wpforms' ),
+			esc_attr__( 'Remove image', 'multimage-image-uploads-for-wpforms' )
 		);
 	}
 

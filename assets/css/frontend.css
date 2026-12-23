@@ -49,6 +49,11 @@
 	border-style: dashed;
 }
 
+/* Extra picker buttons added by extensions (e.g. "Take Photo"). */
+.miuwpf-btn-extra {
+	margin-inline-start: 8px;
+}
+
 .miuwpf-btn-icon {
 	display: inline-flex;
 	flex: 0 0 auto;

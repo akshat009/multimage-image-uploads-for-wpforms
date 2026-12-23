@@ -56,6 +56,17 @@ Since 2.0.0 the plugin can be extended without editing it. All hooks are prefixe
 | `miuwpf_submission_complete` | action | `$field_results, $fields, $entry, $form_data` | Get every saved image of a submission at once |
 | `miuwpf_cleanup_ttl` | filter | `$seconds` (default `86400`) | Change how long unsubmitted uploads are kept |
 
+The frontend is an Interactivity API store (`miuwpf`). Your own classic script (depend on `wp-hooks`) can extend it through `wp.hooks`:
+
+| Hook | Type | Value / arguments | Use it to |
+|---|---|---|---|
+| `miuwpf.buttons` | filter | `[]`, `ctx` | Add picker buttons, e.g. `{ label: 'Take Photo', capture: 'environment' }` |
+| `miuwpf.prepareFile` | filter | `Promise<File>`, `file`, `ctx` | Change a file before upload (resize, compress); reject with an `Error` to refuse it |
+| `miuwpf.uploader` | filter | `defaultUploader`, `ctx` | Replace the upload; return a function `( file, ctx ) => Promise<{ token }>` |
+| `miuwpf.progress` | action | `item`, `percent` | Show progress; call `ctx.progress( percent )` from a custom uploader |
+
+`ctx` holds `element` (the field wrapper), `item`, `settings` (`name`, `max`, `maxSize`, `exts`), `ajaxUrl`, `nonce` and `i18n`.
+
 For files built on the server (for example from chunked uploads), `MIUWPF_Plugin::instance()->ingest_file( $path, $name )` runs the same checks as a normal upload and returns a token (or `null` if the file is rejected).
 
 Example: save images into a folder per form.
