@@ -31,6 +31,9 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 	/** @var MIUWPF_Upload_Handler */
 	private $handler;
 
+	/** @var string[] Temp files created by a test, deleted in tear_down(). */
+	private $tmp_files = array();
+
 	protected function set_up() {
 		parent::set_up();
 
@@ -40,6 +43,13 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 	protected function tear_down() {
 		unset( $_FILES['file'] );
+
+		foreach ( $this->tmp_files as $file ) {
+			if ( is_file( $file ) ) {
+				unlink( $file );
+			}
+		}
+
 		parent::tear_down();
 	}
 
@@ -182,6 +192,8 @@ final class UploadHandlerTest extends MIUWPF_TestCase {
 
 		$path = sys_get_temp_dir() . '/miuwpf_test_upload_' . uniqid( '', true ) . '.jpg';
 		file_put_contents( $path, 'not-a-real-http-upload' );
+
+		$this->tmp_files[] = $path;
 
 		return $path;
 	}
