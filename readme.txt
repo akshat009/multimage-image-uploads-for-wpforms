@@ -4,7 +4,7 @@ Tags: wpforms, image upload, photo upload, attachments, addon
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ Yes. Any contact form that requires visitors to upload multiple images — such 
 This plugin stores images uploaded by visitors on your server, in the WordPress uploads directory. Uploaded images may be attached to notification emails you configured in WPForms. No data is sent to any external service.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: no more "translation loading was triggered too early" notice in the debug log (WordPress 6.7+).
+* Tested with WordPress 7.2.
 
 = 1.0.0 =
 * Initial release.
