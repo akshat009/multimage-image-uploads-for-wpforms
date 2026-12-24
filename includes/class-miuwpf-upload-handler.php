@@ -29,27 +29,18 @@ final class MIUWPF_Upload_Handler {
 	const NONCE = 'miuwpf_upload';
 
 	/**
-	 * Storage backend.
-	 *
-	 * @var MIUWPF_Storage
-	 */
-	private $storage;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param MIUWPF_Storage $storage Storage backend.
 	 */
-	public function __construct( MIUWPF_Storage $storage ) {
-		$this->storage = $storage;
-	}
+	public function __construct( private readonly MIUWPF_Storage $storage ) {}
 
 	/**
 	 * Attach WordPress hooks.
 	 *
 	 * @return void
 	 */
-	public function register_hooks() {
+	public function register_hooks(): void {
 		add_action( 'wp_ajax_' . self::ACTION, array( $this, 'handle' ) );
 		add_action( 'wp_ajax_nopriv_' . self::ACTION, array( $this, 'handle' ) );
 	}
@@ -59,12 +50,12 @@ final class MIUWPF_Upload_Handler {
 	 *
 	 * @return void
 	 */
-	public function handle() {
+	public function handle(): void {
 
 		check_ajax_referer( self::NONCE, 'nonce' );
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Validated below; $_FILES cannot be unslashed.
-		$file = isset( $_FILES['file'] ) ? $_FILES['file'] : null;
+		$file = $_FILES['file'] ?? null;
 
 		if (
 			empty( $file )
@@ -99,7 +90,7 @@ final class MIUWPF_Upload_Handler {
 	 *
 	 * @return array{token: MIUWPF_Token|null, error: string|null, status: int}
 	 */
-	public function ingest( $path, $name ) {
+	public function ingest( $path, $name ): array {
 
 		$name  = sanitize_file_name( $name );
 		$check = MIUWPF_Validator::check_image_file( $path, $name );
@@ -145,7 +136,7 @@ final class MIUWPF_Upload_Handler {
 	 *
 	 * @return array{token: null, error: string, status: int}
 	 */
-	private function ingest_error( $message, $status ) {
+	private function ingest_error( string $message, int $status ): array {
 		return array(
 			'token'  => null,
 			'error'  => $message,
@@ -161,7 +152,7 @@ final class MIUWPF_Upload_Handler {
 	 *
 	 * @return void
 	 */
-	private function fail( $message, $code ) {
+	private function fail( string $message, int $code ): void {
 		wp_send_json_error( array( 'message' => esc_html( $message ) ), $code );
 	}
 }

@@ -20,28 +20,28 @@ final class MIUWPF_Email_Attachments {
 	 *
 	 * @var array
 	 */
-	private $paths = array();
+	private array $paths = array();
 
 	/**
 	 * Files for the notification WPForms is sending now.
 	 *
 	 * @var string[]
 	 */
-	private $sending = array();
+	private array $sending = array();
 
 	/**
 	 * Form and notification those files belong to ("12:1"), '' when there are none.
 	 *
 	 * @var string
 	 */
-	private $target = '';
+	private string $target = '';
 
 	/**
 	 * Attach WordPress hooks.
 	 *
 	 * @return void
 	 */
-	public function register_hooks() {
+	public function register_hooks(): void {
 		add_filter( 'wpforms_entry_email_atts', array( $this, 'filter_email' ), 10, 5 );
 		// WPForms ignores $email['attachments'] and reads the attachments only from this filter.
 		add_filter( 'wpforms_emails_send_email_data', array( $this, 'attach' ), 10, 2 );
@@ -55,7 +55,7 @@ final class MIUWPF_Email_Attachments {
 	 *
 	 * @return void
 	 */
-	public function collect( $field_id, array $paths ) {
+	public function collect( $field_id, array $paths ): void {
 		$this->paths[ absint( $field_id ) ] = $paths;
 	}
 
@@ -129,8 +129,8 @@ final class MIUWPF_Email_Attachments {
 			return $data;
 		}
 
-		$form_data       = isset( $mailer->form_data ) ? $mailer->form_data : array();
-		$notification_id = isset( $mailer->notification_id ) ? $mailer->notification_id : '';
+		$form_data       = $mailer->form_data ?? array();
+		$notification_id = $mailer->notification_id ?? '';
 
 		if ( self::target( $form_data, $notification_id ) !== $this->target ) {
 			return $data;
@@ -154,7 +154,7 @@ final class MIUWPF_Email_Attachments {
 	 *
 	 * @return string '' when the form is unknown.
 	 */
-	private static function target( $form_data, $notification_id ) {
+	private static function target( $form_data, $notification_id ): string {
 
 		$form_id = is_array( $form_data ) && isset( $form_data['id'] ) ? absint( $form_data['id'] ) : 0;
 

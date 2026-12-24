@@ -24,20 +24,11 @@ final class MIUWPF_Token {
 	const PATTERN = '/^[a-z0-9]{16}-[^\/\\\\]+\.[a-z0-9]{2,5}$/i';
 
 	/**
-	 * Token string.
-	 *
-	 * @var string
-	 */
-	private $value;
-
-	/**
 	 * Private constructor — use the named factories.
 	 *
 	 * @param string $value Validated token string.
 	 */
-	private function __construct( $value ) {
-		$this->value = $value;
-	}
+	private function __construct( private readonly string $value ) {}
 
 	/**
 	 * Generate a fresh token for a filename.
@@ -46,7 +37,7 @@ final class MIUWPF_Token {
 	 *
 	 * @return self
 	 */
-	public static function generate( $filename ) {
+	public static function generate( string $filename ): self {
 
 		$prefix = strtolower( wp_generate_password( 16, false, false ) );
 
@@ -60,7 +51,7 @@ final class MIUWPF_Token {
 	 *
 	 * @return self|null Null when the input is not a valid token.
 	 */
-	public static function from_input( $raw ) {
+	public static function from_input( mixed $raw ): ?self {
 
 		$candidate = basename( sanitize_text_field( wp_unslash( (string) $raw ) ) );
 
@@ -76,7 +67,7 @@ final class MIUWPF_Token {
 	 *
 	 * @return string
 	 */
-	public function value() {
+	public function value(): string {
 		return $this->value;
 	}
 
@@ -85,7 +76,7 @@ final class MIUWPF_Token {
 	 *
 	 * @return string
 	 */
-	public function original_filename() {
+	public function original_filename(): string {
 		return (string) preg_replace( '/^[a-z0-9]{16}-/', '', $this->value );
 	}
 
@@ -94,7 +85,7 @@ final class MIUWPF_Token {
 	 *
 	 * @return string
 	 */
-	public function extension() {
+	public function extension(): string {
 		return strtolower( pathinfo( $this->value, PATHINFO_EXTENSION ) );
 	}
 }

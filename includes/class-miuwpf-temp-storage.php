@@ -33,7 +33,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @var string
 	 */
-	private $target_dir = '';
+	private string $target_dir = '';
 
 	/**
 	 * Store an uploaded file under the given token.
@@ -47,7 +47,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return bool
 	 */
-	public function store_upload( $tmp_name, MIUWPF_Token $token ) {
+	public function store_upload( string $tmp_name, MIUWPF_Token $token ): bool {
 
 		$dir = $this->dir();
 
@@ -67,7 +67,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return bool
 	 */
-	public function exists( MIUWPF_Token $token ) {
+	public function exists( MIUWPF_Token $token ): bool {
 
 		$path = $this->path( $token );
 
@@ -81,7 +81,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return int
 	 */
-	public function size( MIUWPF_Token $token ) {
+	public function size( MIUWPF_Token $token ): int {
 
 		return $this->exists( $token ) ? (int) filesize( $this->path( $token ) ) : 0;
 	}
@@ -97,7 +97,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return array|null Array with 'url' and 'file' keys, or null on failure.
 	 */
-	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() ) {
+	public function promote( MIUWPF_Token $token, ?MIUWPF_Field_Config $config = null, array $form_data = array() ): ?array {
 
 		$path = $this->path( $token );
 
@@ -200,7 +200,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return array{dir: string, filename: string}
 	 */
-	private function sanitize_target( $target, array $fallback ) {
+	private function sanitize_target( mixed $target, array $fallback ): array {
 
 		if ( ! is_array( $target ) ) {
 			return $fallback;
@@ -215,7 +215,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 
 		// Each folder segment is sanitized on its own, which also drops '.' and
 		// '..', so a filter can never point outside the uploads directory.
-		$raw_dir  = isset( $target['dir'] ) ? (string) $target['dir'] : '';
+		$raw_dir  = (string) ( $target['dir'] ?? '' );
 		$segments = array_filter( array_map( 'sanitize_file_name', preg_split( '#[\\\\/]+#', $raw_dir ) ), 'strlen' );
 
 		return array(
@@ -229,7 +229,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return void
 	 */
-	public function cleanup_stale() {
+	public function cleanup_stale(): void {
 
 		$dir = $this->dir();
 
@@ -273,7 +273,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return string
 	 */
-	public function path( MIUWPF_Token $token ) {
+	public function path( MIUWPF_Token $token ): string {
 
 		$dir = $this->dir();
 
@@ -287,7 +287,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return bool
 	 */
-	private function init_filesystem() {
+	private function init_filesystem(): bool {
 
 		global $wp_filesystem;
 
@@ -307,7 +307,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return string
 	 */
-	private function dir() {
+	private function dir(): string {
 
 		$uploads = wp_upload_dir();
 
@@ -335,7 +335,7 @@ final class MIUWPF_Temp_Storage implements MIUWPF_Storage {
 	 *
 	 * @return void
 	 */
-	private function maybe_write_index_stub( $dir ) {
+	private function maybe_write_index_stub( string $dir ): void {
 
 		$index = $dir . '/index.html';
 

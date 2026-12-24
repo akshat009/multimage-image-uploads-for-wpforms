@@ -26,7 +26,7 @@ final class MIUWPF_Html {
 	 *
 	 * @return string Escaped attributes, each with a leading space.
 	 */
-	public static function data_attrs( array $attrs ) {
+	public static function data_attrs( array $attrs ): string {
 
 		$html = '';
 

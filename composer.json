@@ -3,7 +3,7 @@
 	"description": "Test tooling for the Multimage - Image Uploads for WPForms plugin.",
 	"license": "GPL-2.0-or-later",
 	"require": {
-		"php": ">=7.4"
+		"php": ">=8.2"
 	},
 	"require-dev": {
 		"phpunit/phpunit": "^9.6",
