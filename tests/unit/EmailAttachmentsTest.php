@@ -12,6 +12,7 @@ final class EmailAttachmentsTest extends MIUWPF_TestCase {
 	public function test_register_hooks_adds_the_email_atts_filter() {
 
 		Filters\expectAdded( 'wpforms_entry_email_atts' )->once();
+		Filters\expectAdded( 'wpforms_emails_send_email_data' )->once();
 
 		( new MIUWPF_Email_Attachments() )->register_hooks();
 
@@ -96,5 +97,49 @@ final class EmailAttachmentsTest extends MIUWPF_TestCase {
 		$result = $attachments->filter_email( array( 'subject' => 'Hi' ), array(), array(), array() );
 
 		$this->assertArrayNotHasKey( 'attachments', $result );
+	}
+
+	private function mailer( $form_id, $notification_id ) {
+		return (object) array(
+			'form_data'       => array( 'id' => $form_id ),
+			'notification_id' => $notification_id,
+		);
+	}
+
+	private function ready_to_send( array $paths ) {
+		$attachments = new MIUWPF_Email_Attachments();
+		$attachments->collect( 1, $paths );
+		$attachments->filter_email( array(), array(), array(), array( 'id' => '12' ), 1 );
+		return $attachments;
+	}
+
+	public function test_attach_gives_wpforms_the_existing_files_once() {
+
+		$attachments = $this->ready_to_send( array( __FILE__, '/uploads/missing.jpg' ) );
+		$mailer      = $this->mailer( 12, 1 );
+
+		$this->assertSame( array( __FILE__ ), $attachments->attach( array( 'attachments' => array() ), $mailer )['attachments'] );
+		$this->assertSame( array( __FILE__ ), $attachments->attach( array( 'attachments' => array( __FILE__ ) ), $mailer )['attachments'] );
+		$this->assertSame( array( '/a.pdf', '/b.pdf', __FILE__ ), $attachments->attach( array( 'attachments' => "/a.pdf\n/b.pdf" ), $mailer )['attachments'] );
+	}
+
+	public function test_attach_never_adds_files_to_another_email() {
+
+		$attachments = $this->ready_to_send( array( __FILE__ ) );
+		$data        = array( 'attachments' => array() );
+
+		$this->assertSame( $data, $attachments->attach( $data, $this->mailer( 12, 2 ) ) );
+		$this->assertSame( $data, $attachments->attach( $data, $this->mailer( 13, 1 ) ) );
+		$this->assertSame( $data, $attachments->attach( $data, (object) array() ) );
+		$this->assertSame( $data, $attachments->attach( $data ) );
+	}
+
+	public function test_the_next_notification_does_not_inherit_files() {
+
+		$attachments = $this->ready_to_send( array( __FILE__ ) );
+		$attachments->collect( 1, array() );
+		$attachments->filter_email( array(), array(), array(), array( 'id' => 12 ), 1 );
+
+		$this->assertSame( array(), $attachments->attach( array(), $this->mailer( 12, 1 ) ) );
 	}
 }
