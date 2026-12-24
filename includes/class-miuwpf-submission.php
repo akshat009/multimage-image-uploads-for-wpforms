@@ -23,14 +23,14 @@ final class MIUWPF_Submission {
 	 *
 	 * @var array
 	 */
-	private $results = array();
+	private array $results = array();
 
 	/**
 	 * Attach WordPress hooks.
 	 *
 	 * @return void
 	 */
-	public function register_hooks() {
+	public function register_hooks(): void {
 		add_action( 'wpforms_process_complete', array( $this, 'complete' ), 10, 4 );
 	}
 
@@ -42,7 +42,7 @@ final class MIUWPF_Submission {
 	 *
 	 * @return void
 	 */
-	public function collect( $field_id, array $results ) {
+	public function collect( $field_id, array $results ): void {
 		$this->results[ absint( $field_id ) ] = $results;
 	}
 
@@ -56,7 +56,7 @@ final class MIUWPF_Submission {
 	 *
 	 * @return void
 	 */
-	public function complete( $fields, $entry, $form_data, $entry_id = 0 ) {
+	public function complete( $fields, $entry, $form_data, $entry_id = 0 ): void {
 
 		$results = array_filter( $this->results );
 

@@ -33,7 +33,13 @@ require_once $includes . 'class-miuwpf-validator.php';
 require_once $includes . 'class-miuwpf-email-attachments.php';
 require_once $includes . 'class-miuwpf-submission.php';
 require_once $includes . 'class-miuwpf-html.php';
+require_once $includes . 'class-miuwpf-assets.php';
+require_once $includes . 'class-miuwpf-plugin.php';
 
 require_once __DIR__ . '/TestCase.php';
 require_once __DIR__ . '/Doubles/FakeStorage.php';
 require_once __DIR__ . '/Doubles/FakeWpFilesystem.php';
+require_once __DIR__ . '/Doubles/FakeWpFormsField.php';
+
+// Extends WPForms_Field, so it comes after the double.
+require_once $includes . 'class-miuwpf-field.php';

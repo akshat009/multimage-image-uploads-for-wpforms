@@ -23,55 +23,50 @@ final class MIUWPF_Plugin {
 	 *
 	 * @var self|null
 	 */
-	private static $instance = null;
+	private static ?self $instance = null;
 
 	/**
 	 * Storage service.
 	 *
 	 * @var MIUWPF_Storage
 	 */
-	private $storage;
+	private MIUWPF_Storage $storage;
 
 	/**
 	 * Assets service.
 	 *
 	 * @var MIUWPF_Assets
 	 */
-	private $assets;
+	private MIUWPF_Assets $assets;
 
 	/**
 	 * Email attachments service.
 	 *
 	 * @var MIUWPF_Email_Attachments
 	 */
-	private $email;
+	private MIUWPF_Email_Attachments $email;
 
 	/**
 	 * Submission collector.
 	 *
 	 * @var MIUWPF_Submission
 	 */
-	private $submission;
+	private MIUWPF_Submission $submission;
 
 	/**
-	 * Upload handler (AJAX endpoint and shared ingest path).
+	 * Upload handler (AJAX endpoint and shared ingest path), null until boot().
 	 *
-	 * @var MIUWPF_Upload_Handler
+	 * @var MIUWPF_Upload_Handler|null
 	 */
-	private $upload_handler;
+	private ?MIUWPF_Upload_Handler $upload_handler = null;
 
 	/**
 	 * Get the shared instance.
 	 *
 	 * @return self
 	 */
-	public static function instance() {
-
-		if ( null === self::$instance ) {
-			self::$instance = new self();
-		}
-
-		return self::$instance;
+	public static function instance(): self {
+		return self::$instance ??= new self();
 	}
 
 	/**
@@ -84,7 +79,7 @@ final class MIUWPF_Plugin {
 	 *
 	 * @return void
 	 */
-	public function boot() {
+	public function boot(): void {
 
 		$this->storage = new MIUWPF_Temp_Storage();
 		$this->assets  = new MIUWPF_Assets();
@@ -108,7 +103,7 @@ final class MIUWPF_Plugin {
 	 *
 	 * @return void
 	 */
-	public function register_field() {
+	public function register_field(): void {
 
 		if ( ! class_exists( 'WPForms_Field' ) ) {
 			return;
@@ -132,6 +127,9 @@ final class MIUWPF_Plugin {
 	 * of receiving it as one PHP upload. Runs exactly the same checks as the
 	 * AJAX upload. The file is moved into temp storage.
 	 *
+	 * The parameters have no type on purpose: other plugins call this, and a
+	 * wrong value must be rejected (null), not end the request with a TypeError.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @param string $path Absolute path of the file.
@@ -139,7 +137,7 @@ final class MIUWPF_Plugin {
 	 *
 	 * @return string|null Token value, or null if the file was rejected or the plugin is not booted.
 	 */
-	public function ingest_file( $path, $name ) {
+	public function ingest_file( $path, $name ): ?string {
 
 		if ( null === $this->upload_handler ) {
 			return null;
@@ -147,6 +145,6 @@ final class MIUWPF_Plugin {
 
 		$result = $this->upload_handler->ingest( $path, $name );
 
-		return null !== $result['token'] ? $result['token']->value() : null;
+		return $result['token']?->value();
 	}
 }

@@ -12,7 +12,7 @@ WPForms Lite does not include an image or photo upload field. Multimage solves t
 
 [![Watch Multimage Walkthrough](https://img.youtube.com/vi/XG80kG8uRe0/maxresdefault.jpg)](https://www.youtube.com/watch?v=XG80kG8uRe0)
 
-**[Try it live in your browser](https://playground.wordpress.net/?plugin=wpforms-lite&plugin=multimage-image-uploads-for-wpforms&url=/wp-admin/admin.php%3Fpage%3Dwpforms-overview)** — no install required, via WordPress Playground.
+**[Try it live in your browser](https://playground.wordpress.net/?plugin=wpforms-lite&plugin=multimage-image-uploads-for-wpforms&php=8.2&url=/wp-admin/admin.php%3Fpage%3Dwpforms-overview)** — no install required, via WordPress Playground.
 
 **[Live on the WordPress Plugin Directory →](https://wordpress.org/plugins/multimage-image-uploads-for-wpforms/)**
 
@@ -79,6 +79,8 @@ add_filter( 'miuwpf_promote_target', function ( $target, $token, $config, $form_
 ```
 
 ## Development
+
+The plugin needs PHP 8.2 or newer (since 2.1.0) and WordPress 6.9 or newer.
 
 This repo includes the full development setup — PHPUnit tests with [Brain Monkey](https://github.com/Brain-WP/BrainMonkey) for mocking WordPress core functions:
 

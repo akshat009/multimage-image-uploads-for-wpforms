@@ -1,7 +1,7 @@
 {
 	"landingPage": "/wp-admin/admin.php?page=wpforms-overview",
 	"preferredVersions": {
-		"php": "8.0",
+		"php": "8.2",
 		"wp": "latest"
 	},
 	"phpExtensionBundles": [

@@ -19,20 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class MIUWPF_Validator {
 
 	/**
-	 * Storage backend.
-	 *
-	 * @var MIUWPF_Storage
-	 */
-	private $storage;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param MIUWPF_Storage $storage Storage backend.
 	 */
-	public function __construct( MIUWPF_Storage $storage ) {
-		$this->storage = $storage;
-	}
+	public function __construct( private readonly MIUWPF_Storage $storage ) {}
 
 	/**
 	 * Validate submitted tokens against the field configuration.
@@ -42,7 +33,7 @@ final class MIUWPF_Validator {
 	 *
 	 * @return string|null Error message, or null when valid.
 	 */
-	public function validate( MIUWPF_Field_Config $config, array $tokens ) {
+	public function validate( MIUWPF_Field_Config $config, array $tokens ): ?string {
 
 		if ( $config->is_required() && empty( $tokens ) ) {
 			return __( 'Please upload at least one image.', 'multimage-image-uploads-for-wpforms' );
@@ -119,7 +110,7 @@ final class MIUWPF_Validator {
 	 * @return array{error: string|null, ext: string, name: string} Error message (null when valid), the detected
 	 *                                                       extension, and the file name with its real extension.
 	 */
-	public static function check_image_file( $path, $name ) {
+	public static function check_image_file( $path, $name ): array {
 
 		$size = is_file( $path ) ? filesize( $path ) : false;
 
@@ -146,7 +137,7 @@ final class MIUWPF_Validator {
 
 		if (
 			! in_array( $ext, MIUWPF_Field_Config::HARD_EXTS, true )
-			|| 0 !== strpos( (string) $check['type'], 'image/' )
+			|| ! str_starts_with( (string) $check['type'], 'image/' )
 			|| false === wp_getimagesize( $path )
 		) {
 			return array(

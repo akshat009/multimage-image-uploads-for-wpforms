@@ -3,8 +3,8 @@ Contributors: developerakshat
 Tags: wpforms, image upload, photo upload, attachments, addon
 Requires at least: 6.9
 Tested up to: 7.2
-Requires PHP: 7.4
-Stable tag: 2.0.1
+Requires PHP: 8.2
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,10 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 == Changelog ==
 
+= 2.1.0 =
+* Requires PHP 8.2 or newer. Sites on older PHP cannot install this update and stay on 2.0.1.
+* Improved: internal code modernised for PHP 8.2. No changes to the field, its settings or the developer hooks.
+
 = 2.0.1 =
 * Fix: uploaded images are now really attached to WPForms notification emails.
 
@@ -125,6 +129,9 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Requires PHP 8.2 or newer. Sites on older PHP cannot install this version and stay on 2.0.1. No new features.
 
 = 2.0.1 =
 Fixes images missing from notification emails.

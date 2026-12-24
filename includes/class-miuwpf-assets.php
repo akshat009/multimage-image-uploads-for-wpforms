@@ -29,7 +29,7 @@ final class MIUWPF_Assets {
 	 *
 	 * @return void
 	 */
-	public function register_hooks() {
+	public function register_hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register' ) );
 	}
 
@@ -38,7 +38,7 @@ final class MIUWPF_Assets {
 	 *
 	 * @return void
 	 */
-	public function register() {
+	public function register(): void {
 
 		wp_register_style(
 			self::HANDLE,
@@ -62,7 +62,7 @@ final class MIUWPF_Assets {
 	 *
 	 * @return void
 	 */
-	public function enqueue() {
+	public function enqueue(): void {
 
 		wp_enqueue_style( self::HANDLE );
 		wp_enqueue_script_module( self::MODULE );

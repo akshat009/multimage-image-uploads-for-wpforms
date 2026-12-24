@@ -32,46 +32,23 @@ final class MIUWPF_Field_Config {
 	const HARD_EXTS = array( 'jpg', 'jpeg', 'png', 'gif', 'webp' );
 
 	/**
-	 * Maximum number of files.
+	 * Private constructor — use from_field().
 	 *
-	 * @var int
+	 * @param int       $max_files   Maximum number of files.
+	 * @param int|float $max_mb      Per-file limit in megabytes (as configured).
+	 * @param string[]  $extensions  Allowed extensions.
+	 * @param bool      $required    Whether the field is required.
+	 * @param string    $label       Field label, '' when not set.
+	 * @param string    $button_text Upload button text, '' when not set.
 	 */
-	private $max_files;
-
-	/**
-	 * Per-file limit in megabytes (as configured).
-	 *
-	 * @var float
-	 */
-	private $max_mb;
-
-	/**
-	 * Allowed extensions.
-	 *
-	 * @var string[]
-	 */
-	private $extensions;
-
-	/**
-	 * Whether the field is required.
-	 *
-	 * @var bool
-	 */
-	private $required;
-
-	/**
-	 * Field label.
-	 *
-	 * @var string
-	 */
-	private $label;
-
-	/**
-	 * Upload button text.
-	 *
-	 * @var string
-	 */
-	private $button_text;
+	private function __construct(
+		private readonly int $max_files,
+		private readonly int|float $max_mb,
+		private readonly array $extensions,
+		private readonly bool $required,
+		private readonly string $label,
+		private readonly string $button_text
+	) {}
 
 	/**
 	 * Build from a WPForms field settings array.
@@ -80,23 +57,20 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return self
 	 */
-	public static function from_field( array $field ) {
-
-		$config = new self();
-
-		$config->max_files   = ! empty( $field['max_files'] ) ? absint( $field['max_files'] ) : 5;
-		$config->max_mb      = ! empty( $field['max_size'] ) ? (float) $field['max_size'] : 5;
-		$config->required    = ! empty( $field['required'] );
-		$config->label       = ! empty( $field['label'] ) ? sanitize_text_field( $field['label'] ) : '';
-		$config->button_text = ! empty( $field['button_text'] ) ? sanitize_text_field( $field['button_text'] ) : '';
+	public static function from_field( array $field ): self {
 
 		$raw  = ! empty( $field['extensions'] ) ? (string) $field['extensions'] : 'jpg,jpeg,png,webp';
 		$exts = array_filter( array_map( 'strtolower', array_map( 'trim', explode( ',', $raw ) ) ) );
 		$exts = array_values( array_intersect( $exts, self::HARD_EXTS ) );
 
-		$config->extensions = ! empty( $exts ) ? $exts : array( 'jpg', 'jpeg', 'png', 'webp' );
-
-		return $config;
+		return new self(
+			max_files: ! empty( $field['max_files'] ) ? absint( $field['max_files'] ) : 5,
+			max_mb: ! empty( $field['max_size'] ) ? (float) $field['max_size'] : 5,
+			extensions: ! empty( $exts ) ? $exts : array( 'jpg', 'jpeg', 'png', 'webp' ),
+			required: ! empty( $field['required'] ),
+			label: ! empty( $field['label'] ) ? sanitize_text_field( $field['label'] ) : '',
+			button_text: ! empty( $field['button_text'] ) ? sanitize_text_field( $field['button_text'] ) : ''
+		);
 	}
 
 	/**
@@ -104,16 +78,16 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return int
 	 */
-	public function max_files() {
+	public function max_files(): int {
 		return $this->max_files;
 	}
 
 	/**
 	 * Per-file limit in megabytes.
 	 *
-	 * @return float
+	 * @return int|float
 	 */
-	public function max_mb() {
+	public function max_mb(): int|float {
 		return $this->max_mb;
 	}
 
@@ -122,7 +96,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return int
 	 */
-	public function max_bytes() {
+	public function max_bytes(): int {
 		return (int) min( $this->max_mb * 1024 * 1024, self::hard_max_size() );
 	}
 
@@ -133,7 +107,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return int
 	 */
-	public static function hard_max_size() {
+	public static function hard_max_size(): int {
 
 		/**
 		 * Filters the hard per-file size cap, in bytes (default 10 MB).
@@ -157,7 +131,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return string[]
 	 */
-	public function extensions() {
+	public function extensions(): array {
 		return $this->extensions;
 	}
 
@@ -166,7 +140,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return bool
 	 */
-	public function is_required() {
+	public function is_required(): bool {
 		return $this->required;
 	}
 
@@ -175,7 +149,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return string
 	 */
-	public function label() {
+	public function label(): string {
 		return '' !== $this->label
 			? $this->label
 			: __( 'Images', 'multimage-image-uploads-for-wpforms' );
@@ -186,7 +160,7 @@ final class MIUWPF_Field_Config {
 	 *
 	 * @return string
 	 */
-	public function button_text() {
+	public function button_text(): string {
 		return '' !== $this->button_text
 			? $this->button_text
 			: __( 'Upload Images', 'multimage-image-uploads-for-wpforms' );

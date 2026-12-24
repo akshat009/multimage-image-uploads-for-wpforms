@@ -21,41 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class MIUWPF_Field extends WPForms_Field {
 
 	/**
-	 * Storage backend.
-	 *
-	 * @var MIUWPF_Storage
-	 */
-	private $storage;
-
-	/**
-	 * Validator.
-	 *
-	 * @var MIUWPF_Validator
-	 */
-	private $validator;
-
-	/**
-	 * Email attachments collector.
-	 *
-	 * @var MIUWPF_Email_Attachments
-	 */
-	private $email;
-
-	/**
-	 * Assets service.
-	 *
-	 * @var MIUWPF_Assets
-	 */
-	private $assets;
-
-	/**
-	 * Submission collector.
-	 *
-	 * @var MIUWPF_Submission
-	 */
-	private $submission;
-
-	/**
 	 * Constructor with injected dependencies.
 	 *
 	 * @param MIUWPF_Storage           $storage    Storage backend.
@@ -65,18 +30,12 @@ final class MIUWPF_Field extends WPForms_Field {
 	 * @param MIUWPF_Submission        $submission Submission collector.
 	 */
 	public function __construct(
-		MIUWPF_Storage $storage,
-		MIUWPF_Validator $validator,
-		MIUWPF_Email_Attachments $email,
-		MIUWPF_Assets $assets,
-		MIUWPF_Submission $submission
+		private readonly MIUWPF_Storage $storage,
+		private readonly MIUWPF_Validator $validator,
+		private readonly MIUWPF_Email_Attachments $email,
+		private readonly MIUWPF_Assets $assets,
+		private readonly MIUWPF_Submission $submission
 	) {
-		$this->storage    = $storage;
-		$this->validator  = $validator;
-		$this->email      = $email;
-		$this->assets     = $assets;
-		$this->submission = $submission;
-
 		parent::__construct();
 	}
 
@@ -318,7 +277,7 @@ final class MIUWPF_Field extends WPForms_Field {
 	 *
 	 * @return MIUWPF_Token[]
 	 */
-	private function tokens_from_submit( $field_submit ) {
+	private function tokens_from_submit( mixed $field_submit ): array {
 
 		$tokens = array();
 
@@ -345,7 +304,7 @@ final class MIUWPF_Field extends WPForms_Field {
 	 *
 	 * @return void
 	 */
-	private function number_option( $field, $slug, $label, $tooltip, $default_value ) {
+	private function number_option( $field, string $slug, string $label, string $tooltip, int $default_value ): void {
 
 		$lbl = $this->field_element(
 			'label',
@@ -388,7 +347,7 @@ final class MIUWPF_Field extends WPForms_Field {
 	 *
 	 * @return void
 	 */
-	private function text_option( $field, $slug, $label, $tooltip, $default_value ) {
+	private function text_option( $field, string $slug, string $label, string $tooltip, string $default_value ): void {
 
 		$lbl = $this->field_element(
 			'label',

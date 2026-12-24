@@ -36,7 +36,7 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 		$this->promote_result = $result;
 	}
 
-	public function store_upload( $tmp_name, MIUWPF_Token $token ) {
+	public function store_upload( string $tmp_name, MIUWPF_Token $token ): bool {
 		$this->stored_paths[] = $tmp_name;
 
 		if ( ! $this->store_result ) {
@@ -50,23 +50,23 @@ final class MIUWPF_Tests_Fake_Storage implements MIUWPF_Storage {
 		return true;
 	}
 
-	public function exists( MIUWPF_Token $token ) {
+	public function exists( MIUWPF_Token $token ): bool {
 		return isset( $this->sizes[ $token->value() ] );
 	}
 
-	public function size( MIUWPF_Token $token ) {
+	public function size( MIUWPF_Token $token ): int {
 		return isset( $this->sizes[ $token->value() ] ) ? $this->sizes[ $token->value() ] : 0;
 	}
 
-	public function path( MIUWPF_Token $token ) {
+	public function path( MIUWPF_Token $token ): string {
 		return '/fake-tmp/' . $token->value();
 	}
 
-	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() ) {
+	public function promote( MIUWPF_Token $token, ?MIUWPF_Field_Config $config = null, array $form_data = array() ): ?array {
 		return $this->promote_result;
 	}
 
-	public function cleanup_stale() {
+	public function cleanup_stale(): void {
 		$this->cleanup_called = true;
 	}
 }

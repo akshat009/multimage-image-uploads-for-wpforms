@@ -22,7 +22,7 @@ interface MIUWPF_Storage {
 	 *
 	 * @return bool
 	 */
-	public function store_upload( $tmp_name, MIUWPF_Token $token );
+	public function store_upload( string $tmp_name, MIUWPF_Token $token ): bool;
 
 	/**
 	 * Whether a stored file exists for the token.
@@ -31,7 +31,7 @@ interface MIUWPF_Storage {
 	 *
 	 * @return bool
 	 */
-	public function exists( MIUWPF_Token $token );
+	public function exists( MIUWPF_Token $token ): bool;
 
 	/**
 	 * File size in bytes for the token, 0 when missing.
@@ -40,7 +40,7 @@ interface MIUWPF_Storage {
 	 *
 	 * @return int
 	 */
-	public function size( MIUWPF_Token $token );
+	public function size( MIUWPF_Token $token ): int;
 
 	/**
 	 * Absolute path of the stored file for a token ('' when storage is unavailable).
@@ -51,7 +51,7 @@ interface MIUWPF_Storage {
 	 *
 	 * @return string
 	 */
-	public function path( MIUWPF_Token $token );
+	public function path( MIUWPF_Token $token ): string;
 
 	/**
 	 * Move a stored file into the permanent uploads directory.
@@ -64,12 +64,12 @@ interface MIUWPF_Storage {
 	 *
 	 * @return array|null Array with 'url' and 'file' keys, or null on failure.
 	 */
-	public function promote( MIUWPF_Token $token, $config = null, array $form_data = array() );
+	public function promote( MIUWPF_Token $token, ?MIUWPF_Field_Config $config = null, array $form_data = array() ): ?array;
 
 	/**
 	 * Delete stale stored files.
 	 *
 	 * @return void
 	 */
-	public function cleanup_stale();
+	public function cleanup_stale(): void;
 }
