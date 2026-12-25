@@ -48,10 +48,13 @@ final class PluginTest extends MIUWPF_TestCase {
 	}
 
 	public function test_boot_sets_up_the_upload_handler() {
+		Functions\when( 'plugin_basename' )->justReturn( 'multimage/multimage.php' );
+
 		$plugin = $this->plugin();
 		$plugin->boot();
 
 		$this->assertNotFalse( has_action( 'init', array( $plugin, 'register_field' ) ) );
+		$this->assertTrue( has_filter( 'plugin_action_links_multimage/multimage.php' ) );
 		// The handler exists now, so a missing file is rejected by its checks.
 		$this->assertNull( $plugin->ingest_file( $this->file . '-missing', 'photo.png' ) );
 	}
