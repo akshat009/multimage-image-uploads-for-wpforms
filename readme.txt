@@ -4,7 +4,7 @@ Tags: wpforms, image upload, photo upload, attachments, addon
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,10 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 == Changelog ==
 
+= 2.3.0 =
+* New: a "Pro" tab in the field's options in the form builder shows what the optional add-on Multimage Pro adds. It is hidden when Pro is active.
+* No changes to the upload field or its settings.
+
 = 2.2.0 =
 * New: a link to the optional add-on Multimage Pro on the Plugins screen and below the field's options in the form builder. Both are hidden when Pro is active.
 * No changes to the upload field or its settings.
@@ -157,6 +161,9 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+Adds a tab in the form builder about the optional Multimage Pro add-on. No changes to the upload field.
 
 = 2.2.0 =
 Adds a link to the optional Multimage Pro add-on. No changes to the upload field.
