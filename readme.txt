@@ -4,7 +4,7 @@ Tags: wpforms, image upload, photo upload, attachments, addon
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,18 @@ When a visitor selects photos or images, each file uploads immediately to a temp
 **Requirements**
 
 * WPForms Lite (or WPForms Pro)
+
+= Multimage Pro =
+
+Need more than uploads? [Multimage Pro](https://multimage.asaxenadev.com/) is a separate, paid add-on for this plugin. It adds:
+
+* A photo gallery in WordPress, with every submission's photos and answers in one place
+* A "Take photo" button that opens the camera on phones and tablets
+* Large photos made smaller before upload, or sent in small pieces
+* Removal of GPS and camera data, WebP conversion and automatic deletion
+* One ZIP file or secret download links in emails
+
+Everything in the free plugin stays free.
 
 = Check Out My Other Plugins =
 
@@ -108,6 +120,10 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 
 == Changelog ==
 
+= 2.2.0 =
+* New: a link to the optional add-on Multimage Pro on the Plugins screen and below the field's options in the form builder. Both are hidden when Pro is active.
+* No changes to the upload field or its settings.
+
 = 2.1.0 =
 * Requires PHP 8.2 or newer. Sites on older PHP cannot install this update and stay on 2.0.1.
 * Improved: internal code modernised for PHP 8.2. No changes to the field, its settings or the developer hooks.
@@ -129,6 +145,9 @@ This plugin stores images uploaded by visitors on your server, in the WordPress 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Adds a link to the optional Multimage Pro add-on. No changes to the upload field.
 
 = 2.1.0 =
 Requires PHP 8.2 or newer. Sites on older PHP cannot install this version and stay on 2.0.1. No new features.

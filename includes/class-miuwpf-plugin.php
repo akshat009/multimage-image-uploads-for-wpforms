@@ -92,6 +92,7 @@ final class MIUWPF_Plugin {
 		$this->email->register_hooks();
 		$this->submission->register_hooks();
 		$this->upload_handler->register_hooks();
+		( new MIUWPF_Upgrade() )->register_hooks();
 
 		// On init, like WPForms' own fields: the field constructor translates its
 		// name, and translating on wpforms_loaded (during plugins_loaded) is too early (WP 6.7+ notice).
