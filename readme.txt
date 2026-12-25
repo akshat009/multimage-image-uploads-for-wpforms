@@ -18,6 +18,8 @@ Watch the complete walkthrough and demo of Multimage:
 
 https://www.youtube.com/watch?v=XG80kG8uRe0
 
+**Need a photo gallery, a camera button or large uploads?** See [Multimage Pro](https://multimage.asaxenadev.com/), the paid add-on. $15, one payment.
+
 Multimage is a lightweight multiple image upload addon for WPForms. It adds a dedicated **Multi Image Upload** field to the WPForms form builder — built specifically for **WPForms Lite** — letting visitors attach multiple photos, screenshots, and images to a single form submission without purchasing WPForms Pro.
 
 By default, WPForms Lite does not include an image or photo upload field. Multimage solves this completely free, providing instant photo previews, secure AJAX uploads, and automatic email attachments.
@@ -108,6 +110,10 @@ No. Uploaded images are stored in your uploads directory and attached to notific
 = Can I use this for photo submissions, customer receipts, or support forms? =
 
 Yes. Any contact form that requires visitors to upload multiple images — such as customer photos, screenshot attachments for support requests, job applications, or contest entries — can use the Multi Image Upload field.
+
+= What does Multimage Pro add? =
+
+A gallery of all submissions inside WordPress, a "Take photo" button for phones, large photo uploads, GPS removal, and ZIP files or download links in emails. It is a separate, paid add-on, and the free plugin keeps working without it. [Compare Free and Pro](https://multimage.asaxenadev.com/#compare).
 
 == Screenshots ==
 
