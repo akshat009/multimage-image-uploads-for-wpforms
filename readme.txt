@@ -45,17 +45,19 @@ When a visitor selects photos or images, each file uploads immediately to a temp
 
 * WPForms Lite (or WPForms Pro)
 
-= Multimage Pro =
+= Free or Pro? =
 
-Need more than uploads? [Multimage Pro](https://multimage.asaxenadev.com/) is a separate, paid add-on for this plugin. It adds:
+The free plugin does the job: visitors upload several images, and you get them by email. [Multimage Pro](https://multimage.asaxenadev.com/) is a separate, paid add-on for people who work with customer photos every day.
 
-* A photo gallery in WordPress, with every submission's photos and answers in one place
-* A "Take photo" button that opens the camera on phones and tablets
-* Large photos made smaller before upload, or sent in small pieces
-* Removal of GPS and camera data, WebP conversion and automatic deletion
-* One ZIP file or secret download links in emails
+* **See the photos.** Free: in the notification email. Pro: also in a gallery inside WordPress, with search and filters.
+* **On a phone.** Free: an upload button. Pro: also a "Take photo" button that opens the camera.
+* **Large photos.** Free: up to your server's upload limit. Pro: made smaller first, or sent in small pieces.
+* **In your emails.** Free: each image attached. Pro: each image, one ZIP file, or secret download links.
+* **GPS location.** Free: stays in the photo. Pro: removed.
+* **Saved files.** Free: in year and month folders. Pro: your own folder and file names, and WebP.
+* **Old photos.** Free: you delete them yourself. Pro: deleted after the number of days you set.
 
-Everything in the free plugin stays free.
+Pro costs $15, one payment for one site. Everything in the free plugin stays free. See the comparison and Pro screenshots below.
 
 = Check Out My Other Plugins =
 
@@ -113,6 +115,10 @@ Yes. Any contact form that requires visitors to upload multiple images — such 
 2. The Multi Image Upload field available in the WPForms builder's Standard Fields panel, added to a form.
 3. Field settings: Max File Uploads, Allowed File Extensions, and Max File Size (MB).
 4. General field settings: Label, Description, and Required toggle.
+5. Free or Pro: what the paid add-on Multimage Pro adds.
+6. Multimage Pro (paid add-on): the gallery, with every submission and its photos.
+7. Multimage Pro (paid add-on): an open submission, with large photos beside the customer's answers.
+8. Multimage Pro (paid add-on): the Pro options of the upload field in the form builder.
 
 == Privacy ==
 
